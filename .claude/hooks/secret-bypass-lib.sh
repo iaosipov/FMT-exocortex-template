@@ -26,20 +26,6 @@ done
 if [ -z "$SECRET_BYPASS_JQ" ]; then
   SECRET_BYPASS_JQ="$(command -v jq 2>/dev/null || true)"
 fi
-# WP-92: Windows installs ship jq as <workspace>/bin/jq.exe, and hook
-# environments (minimal PATH) often lack that dir — the scanner then fails
-# closed on every commit. The library lives at <workspace>/.claude/hooks/,
-# so the workspace bin is two levels up.
-if [ -z "$SECRET_BYPASS_JQ" ]; then
-  secret_bypass_lib_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
-  for secret_bypass_candidate in "$secret_bypass_lib_dir/../../bin/jq.exe" "$secret_bypass_lib_dir/../../bin/jq"; do
-    if [ -x "$secret_bypass_candidate" ]; then
-      SECRET_BYPASS_JQ="$secret_bypass_candidate"
-      break
-    fi
-  done
-  unset secret_bypass_lib_dir
-fi
 for secret_bypass_candidate in /usr/bin/python3 /usr/local/bin/python3 /opt/homebrew/bin/python3; do
   if [ -x "$secret_bypass_candidate" ]; then
     SECRET_BYPASS_PYTHON="$secret_bypass_candidate"
@@ -48,20 +34,6 @@ for secret_bypass_candidate in /usr/bin/python3 /usr/local/bin/python3 /opt/home
 done
 if [ -z "$SECRET_BYPASS_PYTHON" ]; then
   SECRET_BYPASS_PYTHON="$(command -v python3 2>/dev/null || true)"
-fi
-# Same Windows gap as jq above: hook environments can lack every FHS path AND
-# the user PATH entry for python3. Windows installs keep a path-converting
-# shim at <workspace>/bin/python3 (MSYS /c/... args → C:/... for the native
-# interpreter).
-if [ -z "$SECRET_BYPASS_PYTHON" ]; then
-  secret_bypass_lib_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
-  for secret_bypass_candidate in "$secret_bypass_lib_dir/../../bin/python3" "$secret_bypass_lib_dir/../../bin/python3.exe"; do
-    if [ -x "$secret_bypass_candidate" ]; then
-      SECRET_BYPASS_PYTHON="$secret_bypass_candidate"
-      break
-    fi
-  done
-  unset secret_bypass_lib_dir
 fi
 
 secret_pattern_process() {
