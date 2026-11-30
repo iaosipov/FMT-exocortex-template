@@ -52,13 +52,3 @@ __pycache__/
 /.iwe-runtime/*
 !/.iwe-runtime/hot-files.list
 !/.iwe-runtime/roles/
-
-# Local secrets directory (user installation; never part of the template)
-# — локальный патч форка (решение пилота 06.10), затирается update.sh:
-# восстановлен после синка с апстримом 0.41.11.
-.secrets/
-
-# Встроенный интерпретатор Python от случайной установки через uv в cwd репо
-# (инцидент 04.11: 167 МБ / ~2400 файлов в статусе; среда исполнения — не часть шаблона)
-/Python/
-python_install_*.log
