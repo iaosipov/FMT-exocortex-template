@@ -2,7 +2,7 @@
 """build-active-wp.py — пересборка current/active-wp.md из docs/WP-REGISTRY.md.
 
 Source-of-truth: WP-REGISTRY.md (markdown-таблица).
-Вывод: current/active-wp.md — открытые РП (🔄 ⏳ 🧪 🚧 ⏸) сверху, закрытые (✅ 📦 ↗️ ❌) ниже,
+Вывод: current/active-wp.md — открытые РП (🔄 ⏳ 🧪 🚧 ⏸ ⛔) сверху, закрытые (✅ 📦 ↗️ ❌) ниже,
 обе секции по убыванию номера РП.
 
 Usage:
@@ -72,7 +72,7 @@ def _script_invocation_hint() -> str:
 # We store statuses without U+FE0F (emoji variation selector): "an arrow with VS16" and without it are one status.
 # ⏹ (removed) and 🔁 (folded into a sprint) - issue #473: the registry already uses them,
 # the parser did not know them, and both lines fell into PARSE-WARN as an "unknown status".
-ACTIVE_STATUSES = {"🔄", "⏳", "🧪", "🚧", "⏸"}
+ACTIVE_STATUSES = {"🔄", "⏳", "🧪", "🚧", "⏸", "⛔"}
 CLOSED_STATUSES = {"✅", "📦", "↗", "❌", "⏹", "🔁"}
 ALL_STATUSES = ACTIVE_STATUSES | CLOSED_STATUSES
 
@@ -250,6 +250,7 @@ def render(rows: list[dict]) -> str:
         "| 🧪 | passive testing (ждёт замечаний по триггеру) |",
         "| 🚧 | blocked |",
         "| ⏸ | paused (на паузе, РП открыт) |",
+        "| ⛔ | closing (к закрытию, РП ещё открыт) |",
         "| 📦 | archived / → MAPSTRATEGIC |",
         "| ↗️ | merged в другой РП |",
         "| ❌ | cancelled |",

@@ -73,6 +73,24 @@ def test_new_statuses_recognized():
     assert rows[1]["status"] == "🔁" and rows[1]["status"] in module.CLOSED_STATUSES
 
 
+def test_closing_status_stays_active_and_documented():
+    module = load_module()
+    text = (
+        "| # | Название | Статус | Репо | Бюджет |\n"
+        "|---|---|---|---|---|\n"
+        "| 111 | К закрытию | ⛔ | repo/ | 3h |\n"
+        "| ~~104~~ | ~~Отменён~~ | ❌ | ~~repo/~~ | ~~1h~~ |\n"
+    )
+    rows, problems = module.parse_registry(text)
+    assert problems == [], f"⛔ must be a known status, not PARSE-WARN: {problems}"
+    assert rows[0]["status"] == "⛔" and rows[0]["status"] in module.ACTIVE_STATUSES
+    out = module.render(rows)
+    open_section, closed_section = out.split("## 🔄 Открытые", 1)[1].split("<details><summary>", 1)
+    assert "| 111 |" in open_section, "⛔ (closing) WP must stay in the open section"
+    assert "| 104 |" not in open_section
+    assert "| ⛔ | closing" in out, "⛔ must be documented in the generated legend"
+
+
 def test_missing_header_fails_loudly_not_silently():
     module = load_module()
     text = "| 47 | Тест | ✅ | repo/ | 4h |\n"  # no "| # | ..." header row at all
