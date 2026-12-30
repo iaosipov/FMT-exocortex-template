@@ -17,6 +17,11 @@ source replaces the lower one):
     1. <workspace>/extensions/pack-catalog.yaml   (user-owned, survives updates)
     2. pack_catalog_url in <workspace>/params.yaml (https URL or local path)
     3. pack-catalog.yaml next to this script        (shipped with the template)
+Except: an entry from pack_catalog_url (possibly someone else's catalog) that
+names a shipped pack with another url or owner is skipped with a warning, so a
+foreign catalog cannot send a known pack's connect to another address under the
+real author's name (WP-529, 0.44: finding 2 of the 0.43 rc.3 red team). The
+user's own file may still replace a shipped entry.
 
 Exit codes:
     0 ok; 1 validation problems; 2 usage or read error;
@@ -55,6 +60,10 @@ OWNER_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
 # Only https: other git transports (ext::, file://, ssh with options) can run
 # commands or read local files when a catalog comes from someone else.
 URL_RE = re.compile(r"https://[A-Za-z0-9.-]+/[A-Za-z0-9._~/%+-]+")
+# The catalog address from params.yaml is only fetched (never put in a shell line),
+# so a port or a query string is fine; it still reaches labels and warnings the
+# agent reads, so whitespace, quotes and invisible characters are not.
+CATALOG_URL_BAD_RE = re.compile(r"[\s\"'`<>\\]")
 # Shown to the user and read by the agent: one line, no control characters.
 TEXT_FIELDS = ("domain", "description", "audience")
 TEXT_LIMIT = 500
@@ -85,6 +94,24 @@ def warn(message: str) -> None:
 def shown(value: str) -> str:
     """A rejected value for a message the agent reads: escaped and cut short."""
     return repr(value)[:SHOWN_LIMIT]
+
+
+def error_text(exc: BaseException) -> str:
+    """An error for a message the agent reads: a YAML problem with its line, escaped and short.
+
+    A YAML error carries a fragment of the document, and the document may be
+    someone else's catalog, so it is never printed whole.
+    """
+    if isinstance(exc, yaml.MarkedYAMLError) and exc.problem:
+        where = f"line {exc.problem_mark.line + 1}: " if exc.problem_mark is not None else ""
+        return where + shown(exc.problem)
+    return shown(str(exc))
+
+
+def bad_catalog_url(value: str) -> bool:
+    return bool(CATALOG_URL_BAD_RE.search(value)) or any(
+        unicodedata.category(char) in FORBIDDEN_CATEGORIES for char in value
+    )
 
 
 def entry_problems(entry: object) -> list[str]:
@@ -127,7 +154,7 @@ def parse_catalog(text: str, label: str) -> list[object]:
     try:
         data = yaml.safe_load(text)
     except yaml.YAMLError as exc:
-        raise CatalogError(f"{label}: not valid YAML ({exc})") from exc
+        raise CatalogError(f"{label}: not valid YAML ({error_text(exc)})") from exc
     if not isinstance(data, dict) or not isinstance(data.get("packs"), list):
         raise CatalogError(f"{label}: top level must be a mapping with a 'packs' list")
     return data["packs"]
@@ -149,7 +176,7 @@ def params_source(workspace: Path) -> Source | None:
     try:
         data = yaml.safe_load(params.read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError) as exc:
-        warn(f"params.yaml is not readable, {PARAMS_KEY} ignored: {exc}")
+        warn(f"params.yaml is not readable, {PARAMS_KEY} ignored: {error_text(exc)}")
         return None
     value = data.get(PARAMS_KEY) if isinstance(data, dict) else None
     if not value:
@@ -158,21 +185,29 @@ def params_source(workspace: Path) -> Source | None:
         warn(f"{PARAMS_KEY} in params.yaml must be a string, ignored")
         return None
     if value.startswith("https://"):
+        if bad_catalog_url(value):
+            warn(
+                f"{PARAMS_KEY} {shown(value)} must be an https:// address "
+                "without spaces, quotes or invisible characters, ignored"
+            )
+            return None
         try:
-            return Source(f"{PARAMS_KEY} ({value})", fetch_url(value))
+            # The address is not repeated in the label: it may carry a token
+            # or a password, and the label reaches the agent as the source.
+            return Source(f"{PARAMS_KEY} (https)", fetch_url(value))
         except (OSError, CatalogError, UnicodeDecodeError) as exc:
-            warn(f"{PARAMS_KEY} not downloaded, skipped: {exc}")
+            warn(f"{PARAMS_KEY} not downloaded, skipped: {error_text(exc)}")
             return None
     if "://" in value:
-        warn(f"{PARAMS_KEY} must be an https:// address or a local path, ignored: {value}")
+        warn(f"{PARAMS_KEY} must be an https:// address or a local path, ignored: {shown(value)}")
         return None
     path = Path(os.path.expanduser(value))
     if not path.is_absolute():
         path = workspace / path
     try:
         return Source(f"{PARAMS_KEY} ({path})", path.read_text(encoding="utf-8"))
-    except OSError as exc:
-        warn(f"{PARAMS_KEY} file not readable, skipped: {exc}")
+    except (OSError, UnicodeDecodeError) as exc:
+        warn(f"{PARAMS_KEY} file not readable, skipped: {error_text(exc)}")
         return None
 
 
@@ -184,7 +219,7 @@ def collect_sources(workspace: Path) -> list[Source]:
         try:
             sources.append(Source(str(USER_CATALOG), user_file.read_text(encoding="utf-8")))
         except OSError as exc:
-            warn(f"{USER_CATALOG} not readable, skipped: {exc}")
+            warn(f"{USER_CATALOG} not readable, skipped: {error_text(exc)}")
     from_params = params_source(workspace)
     if from_params:
         sources.append(from_params)
@@ -195,14 +230,33 @@ def collect_sources(workspace: Path) -> list[Source]:
     return sources
 
 
+def shipped_identities(sources: list[Source]) -> dict[str, tuple[str, str]]:
+    """(url, owner) of every valid entry of the shipped catalog, by case-folded name.
+
+    Folded: on macOS and Windows PACK-Foo and PACK-foo are one folder.
+    """
+    identities: dict[str, tuple[str, str]] = {}
+    for source in sources:
+        if source.label != "shipped":
+            continue
+        for entry in parse_catalog(source.text, source.label):
+            if not entry_problems(entry):
+                identities.setdefault(entry["name"].casefold(), (entry["url"], entry["owner"]))
+    return identities
+
+
 def merge(sources: list[Source]) -> tuple[list[dict], set[str]]:
     """Merged valid entries (first source wins by name) and names marked internal-only.
 
     Internal-only names are collected from every source, so a lower-priority
     source cannot reopen an entry that a higher one closed, and vice versa.
+    An entry from pack_catalog_url never replaces a shipped pack (name compared
+    case-folded): not its url or owner, nor its description or access. Only the
+    user's own extensions/pack-catalog.yaml may.
     """
     merged: dict[str, dict] = {}
     internal: set[str] = set()
+    shipped = shipped_identities(sources)
     for source in sources:
         try:
             entries = parse_catalog(source.text, source.label)
@@ -224,6 +278,14 @@ def merge(sources: list[Source]) -> tuple[list[dict], set[str]]:
                 warn(f"{source.label}, entry #{index + 1} skipped: {'; '.join(problems)}")
                 continue
             name = entry["name"]
+            if source.label.startswith(PARAMS_KEY) and name.casefold() in shipped:
+                if (entry["url"], entry["owner"]) != shipped[name.casefold()]:
+                    warn(
+                        f"{source.label}, entry #{index + 1} skipped: {shown(name)} is a shipped pack, "
+                        f"this catalog gives it another address {shown(entry['url'])} or author "
+                        f"{shown(entry['owner'])}; the shipped entry is kept"
+                    )
+                continue
             if name not in merged:
                 # Unknown keys are not validated, so they are not passed on.
                 known = {key: entry[key] for key in KNOWN_FIELDS if key in entry}
@@ -257,13 +319,13 @@ def cmd_show(args: argparse.Namespace) -> int:
     # Checked before the lookup: an internal entry is refused even when the
     # exact name is asked for and even when its repository is public.
     if args.name in internal:
-        print(f"{args.name}: internal-only, never connected by subscription", file=sys.stderr)
+        print(f"{shown(args.name)}: internal-only, never connected by subscription", file=sys.stderr)
         return EXIT_INTERNAL
     for entry in entries:
         if entry["name"] == args.name:
             print(json.dumps(entry, ensure_ascii=False, indent=2))
             return EXIT_OK
-    print(f"{args.name}: not in the catalog", file=sys.stderr)
+    print(f"{shown(args.name)}: not in the catalog", file=sys.stderr)
     return EXIT_MISSING
 
 
@@ -280,7 +342,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
         name = entry.get("name") if isinstance(entry, dict) else None
         if isinstance(name, str):
             if name in seen:
-                problems.append(f"entry #{index + 1}: duplicate name '{name}'")
+                problems.append(f"entry #{index + 1}: duplicate name {shown(name)}")
             seen.add(name)
     for problem in problems:
         print(f"INVALID: {problem}")

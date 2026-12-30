@@ -113,7 +113,7 @@ extract_table_emojis() {
                 }
             }
         }
-        /^\|[[:space:]]*(~~)?(WP-)?[0-9]+/ {
+        /^\|[[:space:]]*(~~)?[0-9]+/ {
             n = split($0, fields, "|")
             if (status_col > 0 && n >= status_col) {
                 status = trim(fields[status_col])
@@ -145,7 +145,7 @@ extract_id_status_pairs() {
                 }
             }
         }
-        /^\|[[:space:]]*(~~)?(WP-)?[0-9]+/ {
+        /^\|[[:space:]]*(~~)?[0-9]+/ {
             n = split($0, fields, "|")
             if (status_col == 0 || n < status_col) next
             id_field = fields[2]
@@ -154,13 +154,11 @@ extract_id_status_pairs() {
             status_field = trim(status_field)
             gsub(/~~/, "", status_field)
 
-            if (match(id_field, /^~~(WP-)?[0-9]+~~$/)) {
+            if (match(id_field, /^~~[0-9]+~~$/)) {
                 id_format = "terminal"
                 gsub(/~~/, "", id_field)
-                sub(/^WP-/, "", id_field)
-            } else if (match(id_field, /^(WP-)?[0-9]+$/)) {
+            } else if (match(id_field, /^[0-9]+$/)) {
                 id_format = "active"
-                sub(/^WP-/, "", id_field)
             } else {
                 next  # некорректный формат, пропускаем
             }

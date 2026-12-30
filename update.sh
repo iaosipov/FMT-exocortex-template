@@ -509,12 +509,16 @@ is_author_mode() {
 #       records it in this run's temporary directory; only Step 6 has it). Before Step 5 it is also
 #       copied into the record for every copy it proves, so a run broken off before Step 6 does not
 #       take it along (remember_untouched_memory_before_apply).
-#   (c) the shipped classifier says uptodate or stale: the copy equals a version in the history of
-#       the clone's current branch.
-# Each proof can also match the pilot's own edit made in the template clone (#963): an accepted
-# residual risk, covered by the backup taken before every replacement, which the line and the
-# closing summary name. An installation without the record gets it file by file, as its copies
-# are refreshed or found equal to the template; until then (b) and (c) decide.
+# A copy that merely equals some older version in the clone's history is NOT proof (issue #1733):
+# the pilot's own edit reaches that history whenever it is committed to the clone - a fork with
+# local commits (#963) or the template author, whose memory edits the core delivery copies into
+# the template. Such copies were replaced on the author's installation (seven memory files,
+# 0.41.7 -> 0.41.11). The classifier still names why a copy is kept, but a "stale" verdict now
+# keeps it, with the diff and the ready command, like any other unproven copy. Proofs (a) and (b)
+# can still match an edit made in the template clone itself; the backup taken before every
+# replacement, named by the line and the closing summary, covers that residual risk. An
+# installation without the record gets it file by file, as its copies are refreshed or found
+# equal to the template; until then only (b) refreshes an old copy.
 MEMORY_POLICY_SEEN=""      # paths decided in this run, each followed by a newline
 MEMORY_REPLACED=()         # replaced in this run (report_memory_policy_summary)
 MEMORY_KEPT=()             # left as they were although they differ from the template
@@ -706,12 +710,16 @@ memory_reason_text() {
 
 # memory_copy_verdict FPATH DST DST_HASH OLD_HASH — may the deployed copy DST of template file FPATH
 # (hash DST_HASH, which differs from the template) be replaced? Prints "untouched <proof>" when
-# one of the proofs (a)-(c) holds, "keep <reason>" otherwise. The classifier's verdict is only as
+# proof (a) or (b) holds, "keep <reason>" otherwise (#1733: a match in the clone's history keeps the copy). The classifier's verdict is only as
 # strong as the history of the clone's CURRENT branch (git rev-list HEAD for this path), so the
 # texts promise no more: "authored" names both causes it can have - the pilot's edits, or a
 # release update.sh applied without committing it (and without the record, on an older install).
+# HISTORY_MATCH (5th argument) decides a copy that equals an older version in the clone's history:
+# "keep" (the default, memory files, #1733: the user's own edit can be in that history) or
+# "refresh" (strategy-repo programs the template itself runs: a copy stuck on an old release would
+# keep a fixed bug, so it is replaced after a backup, as before #1733).
 memory_copy_verdict() {
-    local fpath="$1" dst="$2" dst_hash="$3" old_hash="$4" recorded
+    local fpath="$1" dst="$2" dst_hash="$3" old_hash="$4" history_match="${5:-keep}" recorded
     local classifier="$SCRIPT_DIR/.claude/scripts/classify-workspace-copy.sh" classify_out="" verdict="" reason="no-classifier"
     # This run's own proof (b) first: remember_untouched_memory_before_apply() copies it into the
     # record, and the line should name the version the copy is checked against in this run.
@@ -731,7 +739,14 @@ memory_copy_verdict() {
         reason="${classify_out#* }"
     fi
     case "$verdict" in
-        uptodate|stale) echo "untouched равен версии из истории клона шаблона" ;;
+        uptodate) echo "untouched равен текущей версии шаблона" ;;
+        stale)
+            if [ "$history_match" = refresh ]; then
+                echo "untouched равен версии из истории клона шаблона"
+            else
+                echo "keep совпадает с одной из прежних версий шаблона, но это не доказывает, что его не меняли: ваша правка могла попасть в историю клона"
+            fi
+            ;;
         authored) echo "keep не совпадает ни с одной версией в истории текущей ветки клона (ваши правки или уже применённый прошлый релиз)" ;;
         *) echo "keep не удалось проверить, менялся ли файл ($(memory_reason_text "$reason"))" ;;
     esac
@@ -905,7 +920,8 @@ report_memory_policy_summary() {
 # where such a sibling exists, the worst outcome is a second, oddly-cased file next to it
 # -- never data loss -- and the common case-insensitive filesystems (macOS, Windows) make
 # the scenario moot (both names are the same path).
-GOVSCRIPT_REPLACED=()      # replaced in this run (report_governance_script_policy_summary)
+GOVSCRIPT_ADDED=()         # delivered where there was no copy (report_governance_script_policy_summary)
+GOVSCRIPT_REPLACED=()      # replaced in this run, previous copy saved
 GOVSCRIPT_KEPT=()          # left as they were although they differ from the template seed
 GOVSCRIPT_BACKUP_RUN=""
 
@@ -930,7 +946,8 @@ backup_governance_script_before_overwrite() {
 # keeps seed byte-identical to scripts/<basename> (minus the SNAPSHOT marker line), so every
 # content the template ever shipped as current already has a commit on the seed path itself --
 # no separate history to resolve, no templated-placeholder path to a different file either
-# (none of the three governance scripts contain "{{", verified 2026-10-05).
+# (none of the three governance scripts contain "{{", verified 2026-10-05; wp-inbox-decision.py,
+# added 2026-12-09, has only Python f-string braces such as "^{{commit}}", no {{KEY}} placeholder).
 apply_governance_script_policy() {
     local relative_path="$1" governance_repo governance_dir fpath src dst
     local src_hash dst_hash verdict src_q dst_q
@@ -971,7 +988,7 @@ apply_governance_script_policy() {
         if mkdir -p "$(dirname "$dst")" && atomic_copy_executable "$src" "$dst"; then
             echo "  ⟲ $relative_path → $governance_repo (файла не было, доставлен)"
             remember_memory_deployed "$fpath" "$src_hash"
-            GOVSCRIPT_REPLACED+=("$relative_path")
+            GOVSCRIPT_ADDED+=("$relative_path")
             return 0
         fi
         echo "  ⚠ $relative_path — НЕ доставлен: не удалось скопировать в $dst; поправьте права или освободите место и повторите update.sh"
@@ -985,7 +1002,7 @@ apply_governance_script_policy() {
         return 0
     fi
 
-    verdict=$(memory_copy_verdict "$fpath" "$dst" "$dst_hash" "$(memory_old_hash "$fpath")")
+    verdict=$(memory_copy_verdict "$fpath" "$dst" "$dst_hash" "$(memory_old_hash "$fpath")" refresh)
     case "$verdict" in
         untouched\ *) ;;
         *)
@@ -1016,9 +1033,13 @@ apply_governance_script_policy() {
 # report_governance_script_policy_summary — same shape as report_memory_policy_summary, its
 # own lines so a kept/replaced governance script never reads as a kept/replaced "файл памяти".
 report_governance_script_policy_summary() {
-    local f replaced="" kept=""
+    local f added="" replaced="" kept=""
+    for f in ${GOVSCRIPT_ADDED[@]+"${GOVSCRIPT_ADDED[@]}"}; do added="${added:+$added, }$f"; done
     for f in ${GOVSCRIPT_REPLACED[@]+"${GOVSCRIPT_REPLACED[@]}"}; do replaced="${replaced:+$replaced, }$f"; done
     for f in ${GOVSCRIPT_KEPT[@]+"${GOVSCRIPT_KEPT[@]}"}; do kept="${kept:+$kept, }$f"; done
+    if [ -n "$added" ]; then
+        echo "  ⟲ Добавлено скриптов governance-репо: ${#GOVSCRIPT_ADDED[@]} ($added)"
+    fi
     if [ -n "$replaced" ]; then
         echo "  ⚠ Заменено скриптов governance-репо: ${#GOVSCRIPT_REPLACED[@]} ($replaced); прежние версии сохранены в $GOVSCRIPT_BACKUP_RUN"
     fi
@@ -3288,8 +3309,8 @@ run_post_apply_backfills_or_die() {
     fi
 
     # Skills for DeepSeek Harness: they live in $WORKSPACE_DIR/.claude/skills and
-    # DSH scans .dsh/skills and .agents/skills only, so an upgrade re-asserts the
-    # home-level patch entry (idempotent; stays silent without DSH).
+    # DSH scans .dsh/skills and .agents/skills only, so an upgrade re-syncs the
+    # per-skill links in .dsh/skills (#1742; idempotent; silent without DSH).
     local dsh_skills_output
     if dsh_skills_output=$(bash "$SCRIPT_DIR/setup/install-dsh-skills.sh" --workspace "$WORKSPACE_DIR" --quiet 2>&1); then
         [ -n "$dsh_skills_output" ] && printf '%s\n' "$dsh_skills_output" | sed 's/^/  /'
@@ -3298,17 +3319,23 @@ run_post_apply_backfills_or_die() {
         echo "  ⚠ навыки для DSH не подключены — запустите вручную: bash $SCRIPT_DIR/setup/install-dsh-skills.sh --workspace $WORKSPACE_DIR"
     fi
 
-    # Skills for Codex (WP-592 F7): re-sync the per-skill links in .agents/skills so
-    # a skill that gained or lost codex in runs_on (or was removed) is linked or
-    # unlinked; only our own links are touched. Never fails the update.
-    local skill_links_python skill_links_output
+    # Skills for Codex (WP-592 F7) and Kimi Code (F16): re-sync the per-skill links in
+    # .agents/skills and .kimi-code/skills so a skill that gained or lost the agent in
+    # runs_on (or was removed) is linked or unlinked; only our own links are touched.
+    # Old copies are never adopted here: that takes the person's choice (--adopt, #1878).
+    # Never fails the update.
+    local skill_links_python skill_links_output skill_links_agent
     if ! skill_links_python=$("$SCRIPT_DIR/scripts/lib/find-python3.sh" 2>/dev/null); then
-        echo "  ⚠ навыки для Codex не обновлены: нет python3 с PyYAML."
-    elif skill_links_output=$("$skill_links_python" "$SCRIPT_DIR/scripts/skill_links.py" --workspace "$WORKSPACE_DIR" 2>&1); then
-        printf '%s\n' "$skill_links_output" | grep -E '^(unlink|CONFLICT|REFUSED|skill links)' | sed 's/^/  /'
+        echo "  ⚠ навыки для Codex и Kimi не обновлены: нет python3 с PyYAML."
     else
-        printf '%s\n' "$skill_links_output" | sed 's/^/  /'
-        echo "  ⚠ навыки для Codex не обновлены — запустите вручную: $skill_links_python $SCRIPT_DIR/scripts/skill_links.py --workspace $WORKSPACE_DIR"
+        for skill_links_agent in codex kimi; do
+            if skill_links_output=$("$skill_links_python" "$SCRIPT_DIR/scripts/skill_links.py" --workspace "$WORKSPACE_DIR" --agent "$skill_links_agent" 2>&1); then
+                printf '%s\n' "$skill_links_output" | grep -E '^(unlink|CONFLICT|REFUSED|HINT|skill links)' | sed "s/^/  ${skill_links_agent}: /"
+            else
+                printf '%s\n' "$skill_links_output" | sed 's/^/  /'
+                echo "  ⚠ навыки для ${skill_links_agent} не обновлены — запустите вручную: $skill_links_python $SCRIPT_DIR/scripts/skill_links.py --workspace $WORKSPACE_DIR --agent ${skill_links_agent}"
+            fi
+        done
     fi
 
     # scripts/day-open-llm-fill.py is no longer backfilled here (WP-485 Phase 17,
@@ -3346,6 +3373,8 @@ run_post_apply_backfills_or_die() {
     echo "Governance-скрипты (upgrade backfill)..."
     apply_governance_script_policy "scripts/update-derived-snapshot.py" || true
     apply_governance_script_policy "scripts/generate-executor-catalog.py" || true
+    # #1803 (WP-529 F289): wp-inbox.sh refuses to mark request letters without this helper.
+    apply_governance_script_policy "scripts/wp-inbox-decision.py" || true
     report_governance_script_policy_summary
 
     echo ""
@@ -3721,12 +3750,56 @@ merge_codex_hooks() {
     fi
 }
 
-# codex_hooks_merge_entries KIND REPORT — "N: a; b" for the KIND lines of the merge report
-# (codex-hooks-merge.py prints "<kind><TAB><entry>"), empty when there are none.
-codex_hooks_merge_entries() {
-    printf '%s\n' "$2" | awk -F '\t' -v kind="$1" '
-        $1 == kind { list = list (n++ ? "; " : "") substr($0, length(kind) + 2) }
-        END { if (n) printf "%d: %s", n, list }'
+# codex_hooks_merge_entries lives in setup/lib/codex-hooks-report.sh since WP-5 F81.6 part D;
+# load_codex_hooks_report_lib below loads it at the end of Step 2. Its callers must not run
+# before that: scripts/tests/test_update_lib_load.sh fails.
+
+# load_codex_hooks_report_lib — sources setup/lib/codex-hooks-report.sh and checks its version
+# before anything is written. The library is delivered by the manifest: in the transition run
+# (the first version without the inline function) it arrives with the update itself in
+# $TMPDIR_UPDATE/files, afterwards it lies in the installation; the downloaded copy is tried
+# first. An unfit copy (older, no version, no function) falls back to the other one: a rollback
+# downloads the previous release's library while the installed one still fits. Neither fits —
+# refuse, there is no inline fallback. A newer library is accepted: its functions are only ever
+# widened (see the library header).
+CODEX_HOOKS_REPORT_LIB_MIN_VERSION=1
+load_codex_hooks_report_lib() {
+    local candidate problems=""
+    for candidate in "$TMPDIR_UPDATE/files/setup/lib/codex-hooks-report.sh" "$SCRIPT_DIR/setup/lib/codex-hooks-report.sh"; do
+        [ -f "$candidate" ] || continue
+        # Neither an inherited variable nor an exported function may pass for the library's own.
+        unset CODEX_HOOKS_REPORT_LIB_VERSION
+        unset -f codex_hooks_merge_entries
+        # shellcheck source=setup/lib/codex-hooks-report.sh
+        if ! . "$candidate"; then
+            problems="${problems}ОШИБКА: библиотека $candidate не загрузилась."$'\n'
+            continue
+        fi
+        case "${CODEX_HOOKS_REPORT_LIB_VERSION:-}" in
+            ''|*[!0-9]*)
+                problems="${problems}ОШИБКА: библиотека $candidate не сообщает свою версию (CODEX_HOOKS_REPORT_LIB_VERSION)."$'\n'
+                continue
+                ;;
+        esac
+        if [ "$CODEX_HOOKS_REPORT_LIB_VERSION" -lt "$CODEX_HOOKS_REPORT_LIB_MIN_VERSION" ]; then
+            problems="${problems}ОШИБКА: библиотека $candidate версии $CODEX_HOOKS_REPORT_LIB_VERSION, этой программе обновления нужна не ниже $CODEX_HOOKS_REPORT_LIB_MIN_VERSION."$'\n'
+            continue
+        fi
+        if ! declare -F codex_hooks_merge_entries >/dev/null 2>&1; then
+            problems="${problems}ОШИБКА: библиотека $candidate не определяет codex_hooks_merge_entries."$'\n'
+            continue
+        fi
+        return 0
+    done
+    if [ -z "$problems" ]; then
+        echo "ОШИБКА: библиотека setup/lib/codex-hooks-report.sh не найдена ни среди скачанных файлов обновления, ни в установке." >&2
+        echo "  Обновление остановлено до применения файлов. Перезапустите update.sh: библиотека скачивается вместе с обновлением." >&2
+        echo "  Если перед этим прервался возврат к прежнему выпуску, в нём библиотеки нет: верните её из .backups/deprecated/<метка времени>/template/setup/lib/ в setup/lib/ и запустите снова." >&2
+    else
+        printf '%s' "$problems" >&2
+        echo "  Обновление остановлено до применения файлов." >&2
+    fi
+    return 1
 }
 
 report_replaced_hooks_summary() {
@@ -6047,6 +6120,10 @@ for _dq_i in "${!DOWNLOAD_QUEUE[@]}"; do
 done
 printf "\n"
 
+# WP-5 F81.6 part D: the library arrives in this Step 2 at the earliest; nothing before this
+# point calls its functions, and nothing is written before it except the self-update of update.sh.
+load_codex_hooks_report_lib || exit "$EXIT_RUNTIME"
+
 # === Step 2b: Deprecated files (obsolete L1 files to remove) ===
 DEPRECATED_FOUND=()
 DEPRECATED_REASONS=()
@@ -6140,6 +6217,12 @@ for path in sorted(set(installed) - set(target)):
     is_upstream_git_mirror && return 0
     py_available && [ -f "$installed" ] || return 0
     while IFS='|' read -r fpath state; do
+        # The running update.sh is the newer release's until replace_updater_after_rollback swaps
+        # it at the very end, and it sources setup/lib/* at start. Moving such a library away
+        # before that strands an interrupted rollback: the rerun cannot start, and the target
+        # release has nothing to download it from (0.43.2-rc.1 red team, finding 1). The older
+        # updater never reads the extra library, so leaving it behind is harmless.
+        case "$fpath" in setup/lib/*) continue ;; esac
         case "$state" in
             same) queue_deprecated "$fpath" "есть только в установленном выпуске, откат" ;;
             edited) kept+=("$fpath") ;;
@@ -7187,6 +7270,105 @@ remove_propagated_copies() {
     return 0
 }
 
+# settings_without_retired_hooks DST BACKUP PATHS — PATHS: the retired hook paths, one per line; removes the entries
+# that call them from DST (a copy goes to BACKUP first), prints the removed entries; 1 with a reason when
+# DST cannot be read or written. (A function of its own: bash 3.2 misparses a here-document inside $(...).)
+settings_without_retired_hooks() {
+    "$PY_BIN" - "$1" "$2" "$3" <<'PY'
+import json, os, shutil, sys, tempfile
+
+dst, backup, listed = sys.argv[1:]
+gone = [line for line in listed.split("\n") if line]
+calls = set()
+for rel in gone:
+    for path in (f"$CLAUDE_PROJECT_DIR/{rel}", f'"$CLAUDE_PROJECT_DIR/{rel}"', f'"$CLAUDE_PROJECT_DIR"/{rel}'):
+        calls.update({path, f"bash {path}", f"sh {path}"})
+try:
+    with open(dst, encoding="utf-8") as handle:
+        data = json.load(handle)
+except (OSError, ValueError) as exc:
+    print(f"не прочитан ({exc.__class__.__name__}), записи не убраны")
+    sys.exit(1)
+removed = []
+hooks = data.get("hooks") if isinstance(data, dict) else None
+for event, groups in (hooks.items() if isinstance(hooks, dict) else []):
+    if not isinstance(groups, list):
+        continue
+    kept_groups = []
+    for group in groups:
+        inner = group.get("hooks") if isinstance(group, dict) else None
+        if not isinstance(inner, list):
+            kept_groups.append(group)
+            continue
+        kept = [h for h in inner if not (isinstance(h, dict) and str(h.get("command", "")).strip() in calls)]
+        if len(kept) == len(inner):
+            # Nothing of ours here: the user's group stays as it is, even an empty one.
+            kept_groups.append(group)
+            continue
+        removed += [f"{event}: {h['command']}" for h in inner if h not in kept]
+        if kept:
+            group["hooks"] = kept
+            kept_groups.append(group)
+    hooks[event] = kept_groups
+if not removed:
+    sys.exit(0)
+try:
+    shutil.copy2(dst, backup)
+except OSError as exc:
+    print(f"не изменён: резервную копию сделать не удалось ({exc.__class__.__name__}), записи не убраны")
+    sys.exit(1)
+fd, tmp = tempfile.mkstemp(dir=os.path.dirname(dst), prefix=".settings-")
+try:
+    with os.fdopen(fd, "w", encoding="utf-8") as out:
+        json.dump(data, out, ensure_ascii=False, indent=2)
+        out.write("\n")
+    os.chmod(tmp, os.stat(dst).st_mode & 0o7777)
+    os.replace(tmp, dst)
+except OSError as exc:
+    os.unlink(tmp)
+    print(f"не записан ({exc.__class__.__name__}), записи не убраны")
+    sys.exit(1)
+for line in removed:
+    print(line)
+PY
+}
+
+# drop_settings_hooks_of_retired_files — WP-529, 0.44 (finding 3 of the rc.1 red team): a confirmed
+# rollback moved a retired platform hook (.claude/hooks/iwe-paths-env.sh, new in 0.44) away, but the
+# additive settings merge never removes an entry, so the workspace .claude/settings.json kept calling
+# the missing file and every session start printed "No such file or directory". After the moves, an
+# entry whose command calls exactly one of this run's retired .claude/hooks/ files, now gone from the
+# workspace, is removed (a copy of the file before the change goes to this run's backup). The user's
+# own entries call other commands and stay; an entry that wraps the hook in its own command stays too.
+drop_settings_hooks_of_retired_files() {
+    local dst="$WORKSPACE_DIR/.claude/settings.json" f gone="" out
+    for f in ${DEPRECATED_FOUND[@]+"${DEPRECATED_FOUND[@]}"} ${DEPRECATED_TRACKED_KEPT[@]+"${DEPRECATED_TRACKED_KEPT[@]}"}; do
+        case "$f" in .claude/hooks/*) ;; *) continue ;; esac
+        [ -e "$WORKSPACE_DIR/$f" ] || [ -L "$WORKSPACE_DIR/$f" ] || gone="$gone$f
+"
+    done
+    [ -n "$gone" ] && [ -f "$dst" ] || return 0
+    if [ -L "$dst" ]; then
+        echo "  ⚠ .claude/settings.json — это ссылка, её не меняю: уберите вручную записи, которые вызывают перенесённые в резервную копию хуки:"
+        printf '%s' "$gone" | sed 's/^/      /'
+        return 0
+    fi
+    if ! py_available; then
+        echo "  ⚠ .claude/settings.json — нет python3: уберите вручную записи, которые вызывают перенесённые в резервную копию хуки:"
+        printf '%s' "$gone" | sed 's/^/      /'
+        return 0
+    fi
+    if ! mkdir -p "$DEPRECATED_BACKUP_DIR"; then
+        echo "  ⚠ .claude/settings.json не изменён — не создана папка резервной копии ($DEPRECATED_BACKUP_DIR): уберите вручную записи, которые вызывают перенесённые в неё хуки:"
+        printf '%s' "$gone" | sed 's/^/      /'
+        return 0
+    fi
+    out=$(settings_without_retired_hooks "$dst" "$DEPRECATED_BACKUP_DIR/settings.json.before-retired-hooks" "$gone") || { echo "  ⚠ .claude/settings.json $out; уберите вручную записи, которые вызывают перенесённые в резервную копию хуки."; return 0; }
+    [ -n "$out" ] || return 0
+    echo "  ✓ .claude/settings.json — убраны записи хуков, которых в этом выпуске нет (прежний файл: $DEPRECATED_BACKUP_DIR/settings.json.before-retired-hooks):"
+    printf '%s\n' "$out" | sed 's/^/      /'
+}
+
 # Move deprecated files into the run's backup directory
 prepare_retired_codex_hooks
 for i in "${!DEPRECATED_FOUND[@]}"; do
@@ -7205,6 +7387,7 @@ done
 for f in ${DEPRECATED_TRACKED_KEPT[@]+"${DEPRECATED_TRACKED_KEPT[@]}"}; do
     remove_propagated_copies "$f"
 done
+drop_settings_hooks_of_retired_files
 # Clean up empty deprecated directories
 for i in "${!DEPRECATED_FOUND[@]}"; do
     f="${DEPRECATED_FOUND[$i]}"
@@ -7459,7 +7642,7 @@ if [ -d "$CLAUDE_MEMORY_DIR" ]; then
                         fi
                     elif apply_memory_policy "$f" "$dst" "$(memory_old_hash "$f")"; then
                         # issues #965/#967: whatever its owner: marker, a copy equal to the
-                        # version installed last time (or to one in the clone's history) is
+                        # version installed last time or to the previous template version (#1733: not a match in the clone's history) is
                         # refreshed after a backup; an edited one is kept with a command.
                         # The replaced and kept files are summed up at the end of repair_pass().
                         MEM_UPDATED=$((MEM_UPDATED + 1))

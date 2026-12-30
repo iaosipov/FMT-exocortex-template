@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "version": "0.43.2",
+  "version": "0.44.0",
   "description": "Манифест платформенных файлов FMT-exocortex-template. Используется update.sh для доставки обновлений.",
   "files": [
     {
@@ -45,7 +45,7 @@
     },
     {
       "path": ".claude/hooks/.orphan-allowlist",
-      "sha256": "3d5db9d642a75bf4d1bd664442525d50e056b64aeda2733b89ebf85672e74b72"
+      "sha256": "07d75eb8a61a2759024a2e8dbd25f1f554bdbc4697d0f55c3d298f143111e1e6"
     },
     {
       "path": ".claude/hooks/agent-trace-recorder.sh",
@@ -101,19 +101,23 @@
     },
     {
       "path": ".claude/hooks/inject-code-style.sh",
-      "sha256": "6164f264f3a38d9ae2abd2ce5fc105dcc419b6c807f3ba6ae45849f91cf43ae2"
+      "sha256": "0e3367ee4b66b45d131f75ac07c3ed72b467f6300ec8279032cb62f20d7bf073"
     },
     {
       "path": ".claude/hooks/inject-communication-style.sh",
-      "sha256": "7615649d1c94039d3768a23ff92822045728e316718151cf836e6733c07275de"
+      "sha256": "55007518a5bb9f5e7862310a688f38e587274de129bea3939d8acafbc4a0e203"
     },
     {
       "path": ".claude/hooks/inject-fault-profile.sh",
-      "sha256": "7b4a83f376a19d9999a2ae1e53bfefdd295a3bc86fb3a171209b6d19b3c607b3"
+      "sha256": "b0d3c159c18c3a101e1debe9e4c5ead22f96b7937ea8fedc7d8dc548c4f237bb"
     },
     {
       "path": ".claude/hooks/inject-role-prefixes.sh",
       "sha256": "a61fa498f8b4177e2a68eba4150671b41df5af4812ad4c58e0f4e2c605064105"
+    },
+    {
+      "path": ".claude/hooks/iwe-paths-env.sh",
+      "sha256": "9e656ad23e49f890671a0ad64de9055da01598ca169f8ea619178712dcc8c25b"
     },
     {
       "path": ".claude/hooks/lazy-context-loader.sh",
@@ -122,6 +126,10 @@
     {
       "path": ".claude/hooks/memory-exocortex-sync.sh",
       "sha256": "a51e041bd7e4286b4b0cf3f0a8bed6d9a28c2a66ecce1f1d96a4d862fc776369"
+    },
+    {
+      "path": ".claude/hooks/memory-index-for-agent.sh",
+      "sha256": "bcde57ba41ec40be5737129320450b0a78225a8c145152f1f400a98ec2f18278"
     },
     {
       "path": ".claude/hooks/memory-write-permission.sh",
@@ -157,7 +165,7 @@
     },
     {
       "path": ".claude/hooks/pull-on-touch.sh",
-      "sha256": "902fe708a30af1ebf142a8abb9af9bb0ca035a3a17dc26bf7f10d402cc199b99"
+      "sha256": "2e961ec6be945cd848ef98f8d8ac82a4f12b894d8812956e3f521aa258101fde"
     },
     {
       "path": ".claude/hooks/residency-gate-init.sh",
@@ -173,7 +181,7 @@
     },
     {
       "path": ".claude/hooks/response-clarity-hook.sh",
-      "sha256": "aa849654da76300a4b20ca429aa667586f6ae97a739f862a4ea8161e8e368e98"
+      "sha256": "0ddb6971074bf99d4c0c8cc82367415c8530eb49e9f4e032b7da38730788cf82"
     },
     {
       "path": ".claude/hooks/rule-engine.sh",
@@ -317,7 +325,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-kimi-guard-adapter.py",
-      "sha256": "2e0f3ef43641ca0d25ea48346cc627c81d0cda066ef3c285d5be0aa13d4db983"
+      "sha256": "ecf9310233bcf1b303e401328fec5d6fa71b8ade119eae9b45998bb954c4bb60"
     },
     {
       "path": ".claude/hooks/tests/test-memory-write-permission.sh",
@@ -361,11 +369,11 @@
     },
     {
       "path": ".claude/hooks/wp-gate-reminder.sh",
-      "sha256": "3709cd4934a50419c26fc3f43941c8cdd854e90babe0f0a574e08f1568344109"
+      "sha256": "bfae2cd2b0e51b665faa85c0ab37646c40ce918f81e79c8d635fe3c267ef7d78"
     },
     {
       "path": ".claude/lib/behaviour-report.sh",
-      "sha256": "457e2364a0b96849aed9bc86babc443c50d39968dcf4c4b0c5d281228b33bd51"
+      "sha256": "1ca11ee28bb3a6f564c6b3a213ab63a2f13cea1e0ab39ce7d4753115e9468ae1"
     },
     {
       "path": ".claude/lib/capture_selftest.sh",
@@ -489,7 +497,7 @@
     },
     {
       "path": ".claude/scripts/codex-hooks-merge.py",
-      "sha256": "aa994d3a41bf069530015e30a48ad393f4c1455e30b8553543f374f439c8e950"
+      "sha256": "411dc247a8e202247fa32427e333ef8c9919e6b46bde96c5bb80ed761a1ba4a4"
     },
     {
       "path": ".claude/scripts/generate-rules-registry.py",
@@ -529,11 +537,11 @@
     },
     {
       "path": ".claude/settings.json",
-      "sha256": "b01898b16398e9230e3adf25c8ff58478ffec6eceb967d56acf8589a0644cbbb"
+      "sha256": "de9c507cba48f62469c47b4709f391682128d0432e9b382d81c89212417a9298"
     },
     {
       "path": ".claude/skills-catalog.yaml",
-      "sha256": "aa28339736c0084df410283282383bf11bf26152b932db7520af1fff4d2c0601"
+      "sha256": "3103813cd5f331a6784fadf1994c3cecab20d81c867f3b296aa1c4855f1bbdb5"
     },
     {
       "path": ".claude/skills/SKILL-INDEX.yaml",
@@ -549,7 +557,7 @@
     },
     {
       "path": ".claude/skills/apply-captures/SKILL.md",
-      "sha256": "89ae384e261d3f23abcb1f1b4cfac0231ab0de4c4039080ef371721df78e8b89"
+      "sha256": "093e2fcbec85d5412f0242be9270e5e7a3a3192d566e257f2ffedbaa3dfc20f9"
     },
     {
       "path": ".claude/skills/archgate/SKILL.md",
@@ -569,7 +577,7 @@
     },
     {
       "path": ".claude/skills/audit-installation/SKILL.md",
-      "sha256": "15afd067f31ea36883e9810d71204b38c04581e2b87daeed9605b18731f74803"
+      "sha256": "55040d003e3788bf4d0d5125f0d41b04bba8f32dee6e38c2db752929b8de78e1"
     },
     {
       "path": ".claude/skills/author-mode/SKILL.md",
@@ -593,11 +601,11 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "5ea598ccfd0930c1ed45f3d1b53deb23b120afd256f8af36ab913d14dc526796"
+      "sha256": "8dde7ca275a4f730d60c5270623bb4d7102fc4e8db124a7eb9ff42220a004a17"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
-      "sha256": "b9812e3886042099dae50e838b3665d27a18dd6fc6dc4f48d8ae4d7542f08018"
+      "sha256": "7286a397923ae4cd1e4e98972c8477ab94f930d75ccbaf2a3ef5a439cfd9d7f6"
     },
     {
       "path": ".claude/skills/day-close/day-close-helpers.sh",
@@ -605,7 +613,7 @@
     },
     {
       "path": ".claude/skills/day-open/SKILL.md",
-      "sha256": "3009845cb433bde24ceab101bed3772d360fa4821c451c40fdb4a5525c4eaf0c"
+      "sha256": "28c9abbff6083181212d17f302f7fc16260df6a85ee958344d1dcdf3cca9ee89"
     },
     {
       "path": ".claude/skills/day-open/day-open-details.md",
@@ -613,7 +621,7 @@
     },
     {
       "path": ".claude/skills/day-open/templates.md",
-      "sha256": "093a324264f6f88351484d24a7ee8908a30343e24bfbea674a8ca5a7ad03e30a"
+      "sha256": "569aaeb051a975c6ffd168a15ac6c8fc80204c3e6e9feda70889ecb970e2fdac"
     },
     {
       "path": ".claude/skills/decompose/SKILL.md",
@@ -621,11 +629,15 @@
     },
     {
       "path": ".claude/skills/diagnose/SKILL.md",
-      "sha256": "c671770f231b6967d6cfc71b39f10fc3734eae0fa422ae55b62faa1eaf023d43"
+      "sha256": "bb25ec8b958d873c903ed4092fb3552d52b9606cbd238292c2661a2d168febf2"
+    },
+    {
+      "path": ".claude/skills/diagnose/evidence-review.md",
+      "sha256": "d37d5bba03cf073d761012f914d12abbb0e45e7627b6a2fca3719192b67a8081"
     },
     {
       "path": ".claude/skills/discovery-session/SKILL.md",
-      "sha256": "42231fe96ca23f4b97f0d1411eb1462f31a993c47e1099c20195cef00530707d"
+      "sha256": "22368e421238e035a899e522317142a1b37cd833de20b00d4ae7f8463b75d4b4"
     },
     {
       "path": ".claude/skills/extend/SKILL.md",
@@ -753,7 +765,7 @@
     },
     {
       "path": ".claude/skills/month-close/SKILL.md",
-      "sha256": "f4810c54a4537a0d70d5c95664abfbe826520844b55871e9585f1b6804b93e2f"
+      "sha256": "e899635f15130c3fa3bf15583ac776bb081f343423e88529a71810a0d3cbd18c"
     },
     {
       "path": ".claude/skills/onboarding/SKILL.md",
@@ -781,11 +793,11 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/SKILL.md",
-      "sha256": "4ce7a30cbd4b348d1589b1065cc5a510e750bc26a29d257e7524f974a827b0f0"
+      "sha256": "9cd66b5a5ec6296f1cbcb023f34b5ee5ecba269d9a0fbf2838fe54bacc353890"
     },
     {
       "path": ".claude/skills/pack-subscribe/catalog.py",
-      "sha256": "c136863ef1b90bd9f5743941c5a1745b34ab349dba3b5bf386c8e545f73537df"
+      "sha256": "5ce0ec29b2a695bd0b24a9309fcc6c53e4c657583bd900106b8827c0605279b9"
     },
     {
       "path": ".claude/skills/pack-subscribe/check-pack-symlinks.sh",
@@ -797,23 +809,23 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/subscription-lib.sh",
-      "sha256": "29144a6cf03a4af2e9739c98a58cbf57a41d8e0ebd47503affa2dc54bb0b221d"
+      "sha256": "265a02a7c4e8d2f351a9f84034961d87861493675f4d87f6078d9282c3b1ef22"
     },
     {
       "path": ".claude/skills/pack-subscribe/templates/subscriber-memo.md",
-      "sha256": "5237ee689f2dba4e4c5988ac425f0bc2397355bc2ec036a1683f303527a58591"
+      "sha256": "d4b4226452bd69215c6057a213d83dbdc2bcf6b631341fb8fe63a9873c6206a7"
     },
     {
       "path": ".claude/skills/pack-subscribe/templates/subscriptions-extension.md",
-      "sha256": "6703577fe550b08a5450560c61ff857061bfd25817e6791553ecbab9e2fb103e"
+      "sha256": "0b18b135a0bd6b706dd0d9cb324215e954d8cc33c5a5f7d809f8992436b3ddf1"
     },
     {
       "path": ".claude/skills/pack-subscribe/update-pack.sh",
-      "sha256": "1f07fdf69bd0980c7766d9c494299de9346ac6aa795630e92e04617af44fbd46"
+      "sha256": "5a4d876cba91319786a9c1954ed755b763e0734737ba581e4c935c3dba28b3ce"
     },
     {
       "path": ".claude/skills/peer-conversation/SKILL.md",
-      "sha256": "2df41dae2a7ee9370903c0dd6d32b5549f4b4cd8c2494b3f75465fa3711a2e39"
+      "sha256": "2a49cf368063f9fc3e4be35b8c2fcc38647abae09050029587f63a1e069bb44c"
     },
     {
       "path": ".claude/skills/peer-fanout/SKILL.md",
@@ -821,7 +833,7 @@
     },
     {
       "path": ".claude/skills/personal-guide-render/SKILL.md",
-      "sha256": "d9260a0d4d0bbd8966c7219d8ba05440635809347345cd96522926247b02fe23"
+      "sha256": "3a701c67859dd60fae956bd9379c708c9b6d2d4b6b8095eaa46905c5c9d2d3b5"
     },
     {
       "path": ".claude/skills/personal-guide-render/templates/reflection-template.md",
@@ -829,7 +841,7 @@
     },
     {
       "path": ".claude/skills/personal-guide-start/SKILL.md",
-      "sha256": "9da60bb9b3a4148c6bc85efab92ac8f34ac6e570e91458e8724e1271fda7b7b6"
+      "sha256": "266bc08a4d21472b3cc2d319e85c9b19f9b856f98d0d3c79fb4c2f25495c8701"
     },
     {
       "path": ".claude/skills/platform-bottleneck/SKILL.md",
@@ -841,7 +853,7 @@
     },
     {
       "path": ".claude/skills/repo-new/SKILL.md",
-      "sha256": "3ff15ac74a58b5ce1e3098ec3681e46eb6e944973c0e4440a41cc9f6571df3a5"
+      "sha256": "541894b4334126f84aea7399387e446a033b1e2dcf9a8f824469ceaff44ff810"
     },
     {
       "path": ".claude/skills/repo-new/assets/repository-skeleton/CLAUDE.md",
@@ -897,7 +909,7 @@
     },
     {
       "path": ".claude/skills/run-protocol/SKILL.md",
-      "sha256": "50ac051cb2a119fb7f3adecd3e543e90575bc6fa736100f21a9e93d79a61a57a"
+      "sha256": "bef6d820f0a719de9f1635f2ff7ef4163996d36d735c5807d0640ba30ffabc52"
     },
     {
       "path": ".claude/skills/setup-wakatime/SKILL.md",
@@ -981,11 +993,11 @@
     },
     {
       "path": ".claude/skills/week-close-pilot/SKILL.md",
-      "sha256": "06d339cc7a59c8d345e8828a9d080881fb908ce14b4da0a7c16feb5a003f3979"
+      "sha256": "0d703b37f3ad19bb5d5e2bd90d47cffde21f391b6bc086be0df30550af0fe647"
     },
     {
       "path": ".claude/skills/week-close/SKILL.md",
-      "sha256": "19ccb43a1476a6c73c1b8a44d3fe3ade0f7f53dd30fde7bc0e119fd9e01c3f5e"
+      "sha256": "7dce7934a11669bae467991af0292ab7afe0801feb7bc02d9d5de3bf87284ef8"
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
@@ -1005,7 +1017,7 @@
     },
     {
       "path": ".claude/styles/s0-core.md",
-      "sha256": "2dd9ee45fcbfed74d1614da1723c45e2731b0ac174003449c2f4e0dd2e33af3b"
+      "sha256": "63fe0ca8ccd43fcb61a74f2f304a74ce0e0927ea8f7f60f78fe9ad9d60d0e777"
     },
     {
       "path": ".claude/sync-manifest.yaml",
@@ -1021,7 +1033,7 @@
     },
     {
       "path": ".codex/hooks.json",
-      "sha256": "beb16445046c55848a49faafc2ba3312ad330a04a29520f3aa5ef087944abc54"
+      "sha256": "f85f5293c114323090315936e7fbc170a1e1d3d440eadc51c0e6a4c0f560246a"
     },
     {
       "path": ".codex/hooks/guard_adapter.py",
@@ -1061,7 +1073,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "931f556e30e2ea2150bb7252a5ffac8950eed783b8d9d858c1e08bdebb50d2f6"
+      "sha256": "2cc7d78f3eaa2342aca8de5ace4e6f7616c0cfbddfb0d2bc348567447c7d92c2"
     },
     {
       "path": ".gitignore",
@@ -1077,19 +1089,19 @@
     },
     {
       "path": "AGENTS-agent-blocks.md",
-      "sha256": "7835ad0dd783d62dd752d76dfa389f3f361474876b86ac4f54b09b9bec8c963f"
+      "sha256": "dd5a6497aba35ed60672383494c5e877f1678a56b605bc67549f1a1e2a8696b5"
     },
     {
       "path": "AGENTS.md",
-      "sha256": "769905847f7721e95cc77068f7c46af3df013e54c8016a9e618bda1ce3867479"
+      "sha256": "6e915ce654121b33f75e6cae908acaf6b3f41028a6ab48d8c5b20aeb1e46c901"
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "36a4401bb11aea0903c1be00f0abb4f9928e08f395f130c1d844136e749e11cc"
+      "sha256": "95cec2ca10d46f10ef46ff385e01aa73575e4b006305361305372258d3d7551a"
     },
     {
       "path": "CLAUDE.md",
-      "sha256": "1c30bfe6b0e7da6110d29574eec04134a11bc955079545f87e993e64c7f0f860"
+      "sha256": "99021f72cd7e5c1946658899f7bead4638d1e94e81454cca0050a72f8f154377"
     },
     {
       "path": "ONTOLOGY.md",
@@ -1105,7 +1117,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "e439f4d83cecd00f9283a228a9f03b6b5ab00961e6b0cf0062373084c8ec4d3b"
+      "sha256": "5f7a074de11949e47a38ec648971159813ead2abf1d1f0923ace981b4940428b"
     },
     {
       "path": "docs/BROWSER-CI-TEMPLATE.md",
@@ -1113,7 +1125,7 @@
     },
     {
       "path": "docs/CHATGPT-CODEX-SETUP.md",
-      "sha256": "d25d8441499f98a59d1eb765f107d8fcbb88db287e5271a6fe2cefdc92f1b465"
+      "sha256": "4dffbd69c99c3bfe679f34a7f90cc8183266c64ce9103c11bc4bd7895fe3f522"
     },
     {
       "path": "docs/CLOUD-SCHEDULER.md",
@@ -1121,7 +1133,7 @@
     },
     {
       "path": "docs/DATA-DOMAINS-REGISTRY.yaml",
-      "sha256": "1b84b32a17d5ef89716afd950d8a927f67f73dab5f35db9c636ba9c78d207e24"
+      "sha256": "419a000922d3053a86c5a4f5f3bb3768754522f4b244650ec1cccc2971d1d5c3"
     },
     {
       "path": "docs/DATA-POLICY.md",
@@ -1145,7 +1157,7 @@
     },
     {
       "path": "docs/KIMI-SETUP.md",
-      "sha256": "476db140f117608aafbaa7a794cbb3d3f3d3d0841fe5ecb8cf3c325b05115e5a"
+      "sha256": "235949dec5cbb0c718244c1a5c1497681549ad2da4dbcb4ad19e568fc6582d6b"
     },
     {
       "path": "docs/LEARNING-PATH.md",
@@ -1177,7 +1189,7 @@
     },
     {
       "path": "docs/SETUP-GUIDE.md",
-      "sha256": "0e250eac4c1c89d1409b59b98f5e2eb8115740ad2cb9f664a834bfcc230a4923"
+      "sha256": "da982895afa7ae832bc38f31ba2842427966bff11a91e70bcb74bc64a7f6e66a"
     },
     {
       "path": "docs/VERIFY-KNOWLEDGE-MCP.md",
@@ -1197,7 +1209,7 @@
     },
     {
       "path": "docs/adr/ADR-004-data-domain-map.md",
-      "sha256": "a1db7c17271d28f640e2af5c34421739ae3470e634d7ee727a96dad5eba4f2fd"
+      "sha256": "3bab0a3a7bd27f5ee3c478987ddddbd3086526eea8314b31a2b7cd95f5634535"
     },
     {
       "path": "docs/agent-coordination-manifest.md",
@@ -1317,7 +1329,7 @@
     },
     {
       "path": "docs/response-clarity-catalog.md",
-      "sha256": "406b9a5936cc4746f4fb30bc632b9d6129f806fffb67fb15d46549903c093425"
+      "sha256": "eae087d3c68077a1118e65e0c3fd92c0f7e982fe3e05923357023b5af21fa9f0"
     },
     {
       "path": "docs/roles-catalog.md",
@@ -1325,11 +1337,11 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "432b9acd6ac08ac57b80d6bac7282a0850af7f14886faac432e34c6e514913fe"
+      "sha256": "69689fa718ed587814fbca483d9808d41cd10bf50f9b7ecd5966a0ae4111dfdd"
     },
     {
       "path": "docs/skills-catalog.md",
-      "sha256": "9cf28d0f72f967eb1b183e458c8b1214e9b97f8daf218847ccbde16b7244dc0a"
+      "sha256": "b38393e82ffa78af1a40016ad0fba469e736c501583cb5f808600c37363c0739"
     },
     {
       "path": "docs/state-axes-registry.yaml",
@@ -1353,7 +1365,7 @@
     },
     {
       "path": "extensions/README.md",
-      "sha256": "cf4466401b7edba68d0d915c91e42bd2727d88adc516deba0e5a79800591c61a"
+      "sha256": "45da9f3e5f2c4d94d98c893da6e97217c4985721a1d9d609d4248dc08796626c"
     },
     {
       "path": "extensions/agent-inbox/README.md",
@@ -1480,8 +1492,24 @@
       "sha256": "c71582df885a2682f0a7280f4c9d92935bad00675e6111cd166a8e62c673cd43"
     },
     {
+      "path": "extensions/test-stand/README.md",
+      "sha256": "d50f3e57bbd0dccc9f511bde36c260c30d6f569d9f1b29873e683847526b4c43"
+    },
+    {
+      "path": "extensions/test-stand/guide.json",
+      "sha256": "405740def96b8438fc213bd51b0e61580556dfe8e6f497058496a35570333426"
+    },
+    {
+      "path": "extensions/test-stand/method.json",
+      "sha256": "3cd0a45ea56323961eb61eda9f474d2526175932efb5ecccb01627fd0212fb17"
+    },
+    {
+      "path": "extensions/test-stand/stand.py",
+      "sha256": "f13404101ec2a11e611f2fb66836d3b27f3b1224832539170cdf8ebe0f9cb6d3"
+    },
+    {
       "path": "generate-manifest.sh",
-      "sha256": "194ae51ddf2ea4854bc589e820e0b83570a124b02c0f253a18720c0e54ce262f"
+      "sha256": "e1b908a796b1f6fd0ccd04cfc65e6dcb2b36e3ad36d4d5a7da03f3c47e34af3a"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -1813,7 +1841,7 @@
     },
     {
       "path": "memory/communication-style-base.md",
-      "sha256": "f8267aeaab2ad742f1d8481c1803f72aa0118ddb874f103de401bbaac98cc700"
+      "sha256": "77f2de73e0ebaa71417022c15788ae7e8bf56816f023f89efa77b16b037c2b1d"
     },
     {
       "path": "memory/communication-style-downstream-template.md",
@@ -1845,7 +1873,7 @@
     },
     {
       "path": "memory/feedback_response_clarity_for_pilot.md",
-      "sha256": "6d4dc548120e7a7b46f4040c9bff72bad20e07e4f1213da11272e52afee118fb"
+      "sha256": "effd901c11091509f73ff8713e99a06f3af423604ca87712b057199a0f31e3a7"
     },
     {
       "path": "memory/fpf-reference.md",
@@ -1873,11 +1901,11 @@
     },
     {
       "path": "memory/navigation.md",
-      "sha256": "bdd0fe35c6f91731b59a4207443295e6f8b8ee1cb0ee7fd0ef13a1ed259658df"
+      "sha256": "c24374fd32131967e9d796a807f67a765a715de6cddf248c57c0b9f2a1b9d9d1"
     },
     {
       "path": "memory/protocol-close.md",
-      "sha256": "0cdaea56e4b4ba705ee0dd2e40cfb732f500c70d6dcca16cb65427d9dfedb3ff"
+      "sha256": "e162f37861986a032ad7511c39b2387906189244b28578dd80cf72a156c1ec34"
     },
     {
       "path": "memory/protocol-dt-integration.md",
@@ -1902,6 +1930,10 @@
     {
       "path": "memory/reference/agent-core.md",
       "sha256": "87b450125d56411197f241312cbb37add02ec059545f51d5b83677597bed2491"
+    },
+    {
+      "path": "memory/reference/stakeholder-map.md",
+      "sha256": "eb0904c012a05ad1dc605f8733f9afb3274d91ba959f05f399092b849ac96027"
     },
     {
       "path": "memory/repo-type-rules.md",
@@ -1933,7 +1965,7 @@
     },
     {
       "path": "memory/templates-dayplan.md",
-      "sha256": "bca15579376d2ba64fce5e1765b966f617f98d86ec4b4811268954cd5f544f08"
+      "sha256": "1df96f5c8f42944038f7fbc403ee232f7f2fc837e575e8248a55ce9f2252603c"
     },
     {
       "path": "pack-templates/.github/README.md",
@@ -2093,7 +2125,7 @@
     },
     {
       "path": "roles/role-boundaries.md",
-      "sha256": "7a9a03ac30020dda91657e95621954cc040349b8d71f50aff9d876177cee8495"
+      "sha256": "948bdd929fdedb40eec27c1bbbf87f6000b31551380b9c9b12638d3f8ba35e98"
     },
     {
       "path": "roles/strategist/README.md",
@@ -2125,7 +2157,7 @@
     },
     {
       "path": "roles/strategist/prompts/day-plan.md",
-      "sha256": "a24ae00941dc8804fc3351578710b2b47300c514ecf296d85357776c017af9d2"
+      "sha256": "57e85b477276c9c02f78658d2f2f5b71110a6c9001684395aae40b426eaeb365"
     },
     {
       "path": "roles/strategist/prompts/evening.md",
@@ -2145,11 +2177,11 @@
     },
     {
       "path": "roles/strategist/prompts/strategy-session-monthly.md",
-      "sha256": "8c02fdf43d305b407cff6d5b72f2e4e754a0471cb68ad2df112c77c7e799a295"
+      "sha256": "750399f86cba2cc37cf8ed92a3573617d7c24e408131733de14d5adafef58317"
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly.md",
-      "sha256": "6b318d658c099faae6d428211157d1161623587c912a01302f16a24545663f17"
+      "sha256": "bc56a1764d75bff344a66ddcd2c7a1a0692d8cf362b299aa415ab183a5b10a05"
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/appendix/consent-check.md",
@@ -2173,7 +2205,7 @@
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/02-inbox.md",
-      "sha256": "800c0888fe79da9e1406eadc3a2d513d9ae00bb5a38978c1804067936b7e5623"
+      "sha256": "043ddd46d3a184fed71f3f8a31bdfcc54b666e3bc35718473e01fbb9dfd0cb32"
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/03-dissatisfactions.md",
@@ -2253,7 +2285,7 @@
     },
     {
       "path": "roles/strategist/scripts/strategist.sh",
-      "sha256": "ec7e2d34f27b3aa14eec0bdf2074593a005cd5796b09f91899a6f035cf3810b9"
+      "sha256": "f2df5d3afbdc7b4a4089441c0c2ee4a3c6c7c651ebe2d5fdc9f1b5c6dcbdc562"
     },
     {
       "path": "roles/strategist/scripts/systemd/iwe-strategist-morning.service",
@@ -2381,7 +2413,7 @@
     },
     {
       "path": "scripts/add-secret.sh",
-      "sha256": "f25d77c119843b1efef25b1a1e45d40764c8f10cfbd8a1ff97bb5bf63b129ade"
+      "sha256": "7f8916c988ddf385c31d31f132b2b77a1a22051f5ba826fa5c480af1dd048e73"
     },
     {
       "path": "scripts/add-skill-markers.sh",
@@ -2421,7 +2453,7 @@
     },
     {
       "path": "scripts/artifactor.py",
-      "sha256": "44814ecf9f360881e30cd53c61ab33f8fe7a4143b46206b1da36590a07ff3bd4"
+      "sha256": "98e059eb49562b9b3e755a063e3f8908d5091f83975b9efb0b6c4036bcb8de99"
     },
     {
       "path": "scripts/attestation-build-statement.sh",
@@ -2457,7 +2489,7 @@
     },
     {
       "path": "scripts/changelog-append.sh",
-      "sha256": "24152500610d60e0b4ef6129b7c088d8c32d460a658b87695ad9d4eddc4648a6"
+      "sha256": "0e27ca9a16a981e7ff7421efcc7cb001f5d2eca541fa3af8fa4fbca6f3cbb3ac"
     },
     {
       "path": "scripts/changelog-diff-lines.sh",
@@ -2569,7 +2601,7 @@
     },
     {
       "path": "scripts/claude-peer-adapter.sh",
-      "sha256": "f41a2859ab73c734300e901588592eded8770cc75a4a279227a0fff029670bab"
+      "sha256": "f4b3028fe9f2efc9309efd5d7f3ac8962b9fb232bc6588bf2e66b5fc75e8097d"
     },
     {
       "path": "scripts/close-wp.sh",
@@ -2581,7 +2613,7 @@
     },
     {
       "path": "scripts/codex-peer-adapter.sh",
-      "sha256": "8467c60856b3ee1c1d688757f418fc0049fa394451241631813be213254a53ff"
+      "sha256": "4aa9d591ed28a807b73c366b0b3e95be41ff7a3e804772eddd9a81849aa4ac13"
     },
     {
       "path": "scripts/concept-kind.py",
@@ -2617,7 +2649,7 @@
     },
     {
       "path": "scripts/day-close-prepare.sh",
-      "sha256": "523427240f2f4050f1ad34d1340cfc663eb5a11637845ec92efb71b3b10a2e88"
+      "sha256": "408ed27d911064e26c9f4a9d0716c21197bfb19a38aaed8755d64a278c937622"
     },
     {
       "path": "scripts/day-close.sh",
@@ -2629,7 +2661,7 @@
     },
     {
       "path": "scripts/day-open-budget-patch.py",
-      "sha256": "b3c058a3666bd378993bcd448e5ef7187b2e7f997b1e06898fd103e5d4256071"
+      "sha256": "a5f59c5a842d69ef778c520a5e66f6d43b79bbeb0d0c675cdb023bbf46b57abe"
     },
     {
       "path": "scripts/day-open-checks-runner.sh",
@@ -2649,7 +2681,7 @@
     },
     {
       "path": "scripts/day-open-llm-fill.py",
-      "sha256": "b2afc88377f0164f2651d4816ef926c63ae5d712ab01386880aff90d4ff6322e"
+      "sha256": "b24c3aa13e9ea95cc9884a4f273f80d1491d8bb5f44f5737ce35c004ce88c390"
     },
     {
       "path": "scripts/day-open-multiplier-backfill-patch.py",
@@ -2657,7 +2689,7 @@
     },
     {
       "path": "scripts/day-open-pipeline.sh",
-      "sha256": "d3983d7a4f02ffafd7487dda0a32062050195e2b8bd149fd094b71797685bb0b"
+      "sha256": "b81047aa6d8a81f094aa0e8e889e04981b4099310f24b48ead9fd1e065a8db0a"
     },
     {
       "path": "scripts/day-open-preflight.sh",
@@ -2669,7 +2701,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "fa8b63263aff277163c904465d9f35e0b4a1d284fb28b1e3d1fe978dc5b4f01d"
+      "sha256": "6752928aa4c765f5ac56803ef667a20cb0b331fa594c6823099f072805555c9e"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -2725,7 +2757,7 @@
     },
     {
       "path": "scripts/generate-diagnose-skill.py",
-      "sha256": "508d1da83ba3287d9a43b9d55bb3dbd0ce086a9fad0ce59dbfa051656efcde5e"
+      "sha256": "ad2919f41bfec573a0bcaaa423d680c0802f54e0a93ff6de3c8351076511bbbd"
     },
     {
       "path": "scripts/generate-executor-catalog.py",
@@ -2745,7 +2777,7 @@
     },
     {
       "path": "scripts/governance-hooks-history.sha256",
-      "sha256": "63c6d4247a2302025befa20ef96d8dcc80a02bf3290472f75c937ea6d77b45dd"
+      "sha256": "903e2bc7ebba18fda4e2c38945b830fd6eaf6a649c58e09bcd629fd8a4352320"
     },
     {
       "path": "scripts/governance-repo-contract.json",
@@ -2856,6 +2888,14 @@
       "sha256": "c652753f4f8dec4ad2c9c1fcac71dfe698ee0150e4864ab44b95780c59be4805"
     },
     {
+      "path": "scripts/iwe-secret-report.sh",
+      "sha256": "ead03d4d0434c078ba07f520e8cfae361c8cc310e2be380cbac68068052be00a"
+    },
+    {
+      "path": "scripts/iwe-secret.sh",
+      "sha256": "6f13d8831970730d6a229eeaa78e8bab4fe62077b780e72146652591ca0f3456"
+    },
+    {
       "path": "scripts/iwe-transcribe.sh",
       "sha256": "c861b9c0b2fae83fbe7762983c0c3ef60eabf5fabc5691d1176fe75c69416dd2"
     },
@@ -2877,7 +2917,7 @@
     },
     {
       "path": "scripts/ke-report-state.py",
-      "sha256": "2177d64b851596b6fd74a4d164928f9ace28aa940339a96f2c375c090de0932b"
+      "sha256": "d239b3f7968f53886422477b66e7911d16e4ec62a713f3f790a2afb99611613a"
     },
     {
       "path": "scripts/kimi-auto-heartbeat.sh",
@@ -2888,8 +2928,12 @@
       "sha256": "892eb96c936b6d4b7d715fee30ca836f5f58d801db5110fd07793a46610c2085"
     },
     {
+      "path": "scripts/kimi-lock-prepare.sh",
+      "sha256": "d427c595575c0367240251d882326ca3054c31ad21592bd9570be23de16b56df"
+    },
+    {
       "path": "scripts/kimi-peer-adapter.sh",
-      "sha256": "f618c464cb6f5c2dc8db49985038a16d8554a182824ff55e0a995df5bb7baaf2"
+      "sha256": "97ba91abd56c2d581ccc0d4b705b836f7d2ab911b7102191cafccc986d0c879c"
     },
     {
       "path": "scripts/kimi-session-watchdog.sh",
@@ -2973,7 +3017,7 @@
     },
     {
       "path": "scripts/lib/peer-adapter-common.sh",
-      "sha256": "782d0316b8ef223c41d74e8c6c8293c41be3f4ed7dda2561985b72894f341f67"
+      "sha256": "cb978381453b7ae78cd07b1bc9e2554a52a788026c010660cec99f5d4cf80602"
     },
     {
       "path": "scripts/lib/plan_hours.py",
@@ -3005,7 +3049,7 @@
     },
     {
       "path": "scripts/lib/week-label.sh",
-      "sha256": "0f5f7048756f07b500b0851ab485ce5843da4f375467f40e0a71d33fb7f0903f"
+      "sha256": "7a85a8825092f9a7ca1ae5b957ec80b4b9d54b4d882d5f472f69f9ae71c78558"
     },
     {
       "path": "scripts/lib/week_pool.py",
@@ -3081,7 +3125,7 @@
     },
     {
       "path": "scripts/peer-fanout.sh",
-      "sha256": "09a6c460ba0e26fae17cedf01035753603ca7d03ab88689deace92c40c0fe27a"
+      "sha256": "6b49adad2304e5b9c49a13ed7877a81dfc0a4b3f389682172aeba3abbc6554c7"
     },
     {
       "path": "scripts/peer-session-finalize.sh",
@@ -3141,7 +3185,7 @@
     },
     {
       "path": "scripts/server-calendar.sh",
-      "sha256": "59bd57f22d32553205a34fbc414854b97cea28943f8a4ac4da1db2b253140ccf"
+      "sha256": "e260791e2f7f01baf662f35ade8ccad9dd446f3240c9bb65628442d9f5be331c"
     },
     {
       "path": "scripts/server-news.sh",
@@ -3177,11 +3221,11 @@
     },
     {
       "path": "scripts/skill_agents.py",
-      "sha256": "614143fcdababe03b57dbeff21b5b75bc16f4d524614e963ad897778d1f8d76e"
+      "sha256": "71bb8a7084e78043a2366d630246da4bc08495a4bb942c6f0f7cf353cc0fb990"
     },
     {
       "path": "scripts/skill_links.py",
-      "sha256": "4a3f9147930774046e74f9588a7acaebe28d600f18194cee12a7eef80a60b9a0"
+      "sha256": "1b8433c38f5c2e4cfb1d4e3a38504bf99203cb2dfb8cb57c690e9f9b7d0be98a"
     },
     {
       "path": "scripts/skills-pull.sh",
@@ -3209,11 +3253,11 @@
     },
     {
       "path": "scripts/sync-communication-style.py",
-      "sha256": "23286c975801e4e345d3ec08728b6a182dde49ceaf69689c0370339246e06d6e"
+      "sha256": "0aeefaf72c074bbb71e87478da7b828789d99c04c76ae3fef95ac6abac347a8c"
     },
     {
       "path": "scripts/sync-communication-style.yaml.example",
-      "sha256": "12ac2e3524b329d0bb725f01e2fa52fc73e75edd93a7819ca031ba45b4ec03ed"
+      "sha256": "106f1b072a18a8cec7fe43c8365e10686de1f734300c82629dcf933bbf85d7c7"
     },
     {
       "path": "scripts/sync-version-badge.sh",
@@ -3229,7 +3273,7 @@
     },
     {
       "path": "scripts/test-wp-inbox.sh",
-      "sha256": "ef5607c8d8764f28cb2f649de7ea494530e3e723a04a6cdfc9f6f8e4f1d67b46"
+      "sha256": "15ed8b6c4bb43ce2fcdf04f5b456ab4db0ec40710b210b7d672199ed1fd6d4fa"
     },
     {
       "path": "scripts/tests/check-wp-registered-smoke.sh",
@@ -3257,7 +3301,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "d350250a8d3098dd864f43aa9da89eabe92b6ef84266ada60acc4f1b1bdff32b"
+      "sha256": "7b78d987f460eff0406682eb1ef8cef13872341fa9137ba41232845841f41222"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3329,7 +3373,7 @@
     },
     {
       "path": "scripts/tests/test_hindsight_docs_contract.sh",
-      "sha256": "b18fd595ff2abedc88633d84615b5e1a3e932a51193c5a1d4583c339695de159"
+      "sha256": "98c5558de3a00a56b875d3eadbe0b1428b291dee434bc8c474d821c05fd225f8"
     },
     {
       "path": "scripts/tests/test_hook_classification.sh",
@@ -3509,7 +3553,7 @@
     },
     {
       "path": "scripts/wakatime-day-total.py",
-      "sha256": "e3612d272cdbfee8341c39263dd69501ff2b81741adc90e2053cece5dd4b721e"
+      "sha256": "be8725aa64184117d7a862e10c146475684725ae94c2c6c20542c8ae1a78c4b8"
     },
     {
       "path": "scripts/week-draft-append.sh",
@@ -3520,16 +3564,20 @@
       "sha256": "38044030d8f402d2b77179747b78a4b650aa78e430d6543a3468a11b191d09c3"
     },
     {
+      "path": "scripts/week-plan-revision-fields.py",
+      "sha256": "95cc7f2985883e5b0df4b371818331d873e076203f680c74f0979f67771f24e5"
+    },
+    {
       "path": "scripts/week-report-ensure.sh",
-      "sha256": "08ebe1a872d0a02fbdd5ba92115773b919181eda541816286f9f4920e62b2024"
+      "sha256": "ba3d0111dda0c8ed8efeb838a26c1214b7506ef294090d53baeff4f4e1d2fff4"
     },
     {
       "path": "scripts/wp-inbox-close-gate.sh",
-      "sha256": "88176c7db3c0cfe46b87671ff9241a9fe84c31d7cf2bd76a61c666ed0e4c12d0"
+      "sha256": "d26adf6542b9060ac5120949900ac281d5df6bae4e7440a65b6d06c61f57e1dc"
     },
     {
       "path": "scripts/wp-inbox.sh",
-      "sha256": "0fa80e618f4acdc905c7bb16bdd70828445df4d2bf22a0cdaf73aac359f1b2a8"
+      "sha256": "736519f45c343d10db3d08a5dd022d84724ef4e089eb2ddd6f328cefd4971ca2"
     },
     {
       "path": "scripts/wp-list.py",
@@ -3549,11 +3597,15 @@
     },
     {
       "path": "seed/strategy/.githooks/pre-push",
-      "sha256": "27c4214284756f40e693b0476cafd86474e11c67650f8a18322d5624309baf59"
+      "sha256": "7c50387318e552f3092bb1927dd7662afa6ded63e13b517ca8b1a5e903b82cdf"
     },
     {
       "path": "seed/strategy/docs/INBOX-CONVENTION.md",
       "sha256": "7ef9f32c5869531b8a253efd2fe831f8a79fe39ad34d9e5c90f15de99c634531"
+    },
+    {
+      "path": "seed/strategy/docs/Routing-Map.md",
+      "sha256": "d6329a27dd3330bdbe37a701f5742a6daba3c5552898a37339e752a9e8e8c8bf"
     },
     {
       "path": "seed/strategy/exocortex/agent-fault-profile/.gitignore",
@@ -3573,7 +3625,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-budget-patch.py",
-      "sha256": "6392a3b684cde260ef23ffa39401f7d1dc4016c084e2c55bf7e2ce1492137d3a"
+      "sha256": "8d438714759e66e5b9c7961f2f372301bb5060440bd1fe4aed96cd64410abbeb"
     },
     {
       "path": "seed/strategy/scripts/day-open-checks-runner.sh",
@@ -3593,7 +3645,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-llm-fill.py",
-      "sha256": "828181fcc6924258dc2af1e164c4adba52230bf16b8c3bacde8aee2827d47f5a"
+      "sha256": "c9fac87d3b5cd804e80f4ef4c4a1d1e4891ca08263bb393bb4ecabe44cc687b4"
     },
     {
       "path": "seed/strategy/scripts/day-open-multiplier-backfill-patch.py",
@@ -3601,7 +3653,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-pipeline.sh",
-      "sha256": "0651d4fe3a0fb6233c35fb44b2362524d2d41eba4b1d4a544265bcde9bbb428c"
+      "sha256": "ee502c61d815d655d04372265a3b76938505a6a7db7ce3f4201ffa44da9f45ba"
     },
     {
       "path": "seed/strategy/scripts/day-open-priorities-patch.py",
@@ -3609,7 +3661,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "fa8b63263aff277163c904465d9f35e0b4a1d284fb28b1e3d1fe978dc5b4f01d"
+      "sha256": "6752928aa4c765f5ac56803ef667a20cb0b331fa594c6823099f072805555c9e"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",
@@ -3709,7 +3761,7 @@
     },
     {
       "path": "seed/strategy/scripts/lib/week-label.sh",
-      "sha256": "ffdbd128ed6a5d00d6f2af9e71255d7dac150711d738e733c035641b28276660"
+      "sha256": "73f2a8b7dc0907149f5bf3415b471cc4f4418fa8d4e5d77a4365723f8eacd9db"
     },
     {
       "path": "seed/strategy/scripts/lib/week_pool.py",
@@ -3741,7 +3793,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "c83a2d02b4d3e35fe0ae7ce9af882d4ed7cc1611f882239f8a77a74013f0c728"
+      "sha256": "703a5a5b9ef78ae4b432308586749bfe30ce19fca04a8cfabef3accdda11a12b"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3753,7 +3805,7 @@
     },
     {
       "path": "setup/install-dsh-skills.sh",
-      "sha256": "fa5256a1e0b3ace438e9c088f495403315d411c8cdca6392ef76cd6d82caa138"
+      "sha256": "875d0c73d3dd8c2e2d5974d25701faa8e89296d66fef04748aabc0aca9d6b16a"
     },
     {
       "path": "setup/install-iwe-paths.sh",
@@ -3761,7 +3813,7 @@
     },
     {
       "path": "setup/install-kimi-guards.py",
-      "sha256": "d1fd766d59d653a41144b558444fa92c104f8c8ad0b25ea0a0f4c4fe0a7713cf"
+      "sha256": "a5c5c760cfc9b9dab7189851dd1be1ea8ed0464249d030b5fefbf97a6e77a006"
     },
     {
       "path": "setup/lib/apply-op.sh",
@@ -3770,6 +3822,14 @@
     {
       "path": "setup/lib/codex-hooks-report.sh",
       "sha256": "49886647743d5a8a311ccbf859b1d55e9366b4c36713de0446d7c38c236dcd34"
+    },
+    {
+      "path": "setup/optional/setup-calendar.py",
+      "sha256": "018231a37bda16af017302adc6955d5979d64bf765fb5421bad1c0682f601453"
+    },
+    {
+      "path": "setup/optional/setup-calendar.sh",
+      "sha256": "0f4a29912bc629dc19cc42f5cab650cfe88095970e72854c506bad0de65e4995"
     },
     {
       "path": "setup/optional/setup-cloud-scheduler.sh",
@@ -3785,7 +3845,7 @@
     },
     {
       "path": "shared/rubrics/form-089.yaml",
-      "sha256": "2c272b39ddd44df57c5585f766c688263ab6d2d023eb93a07b0db07f23328a4a"
+      "sha256": "424137d82f1059d05134c06975773020fc2457f76b8b03b6117cdaa65ec58c4b"
     },
     {
       "path": "translation/en-doc-style.md",
@@ -3793,7 +3853,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "fe86afd4da0ef48ed548dbb82b6057a8c43751d6315d6f19bc07e1d4bc38c712"
+      "sha256": "768a8ee97017f62659c91a3734b4e8ad6e45a9ca3866001713f45e2f29049f8d"
     }
   ],
   "excluded_paths": [
@@ -3859,7 +3919,10 @@
     "scripts/tests/git-sync-status-smoke.sh",
     "scripts/tests/iwe-consent-smoke.sh",
     "scripts/tests/iwe-paths-scripts-resolution-smoke.sh",
+    "scripts/tests/kimi-lock-root-resolution-smoke.sh",
+    "scripts/tests/kimi-oauth-fence-v5-smoke.sh",
     "scripts/tests/lib/extract-update-download-batch.sh",
+    "scripts/tests/peer-adapter-contract-wp516-smoke.sh",
     "scripts/tests/peer-fanout-smoke.sh",
     "scripts/tests/pull-on-touch-ff-only-smoke.sh",
     "scripts/tests/session-guard-audit-validate-orz-batch-smoke.sh",
@@ -3867,7 +3930,11 @@
     "scripts/tests/session-guard-isolate-t1-t20-smoke.sh",
     "scripts/tests/session-guard-second-open-warning-smoke.sh",
     "scripts/tests/smoke-test-fresh-install.sh",
+    "scripts/tests/test-1743-task-tools.sh",
+    "scripts/tests/test-1751-cmd.sh",
+    "scripts/tests/test-1785-paths-env.sh",
     "scripts/tests/test-apply-op.sh",
+    "scripts/tests/test-artifactor-registry-status-1855.sh",
     "scripts/tests/test-attestation-build-statement.sh",
     "scripts/tests/test-attestation-canonical-digest.sh",
     "scripts/tests/test-build-runtime-author-sourced.sh",
@@ -3875,6 +3942,8 @@
     "scripts/tests/test-captures-write-lock-840.sh",
     "scripts/tests/test-check-changelog-entry.sh",
     "scripts/tests/test-check-repo-residue.sh",
+    "scripts/tests/test-codex-peer-adapter-chatgpt-app.sh",
+    "scripts/tests/test-codex-peer-adapter-orphan-smoke.sh",
     "scripts/tests/test-day-open-delivery-closure.sh",
     "scripts/tests/test-delivered-exec-bit-matches-update.sh",
     "scripts/tests/test-delivery-route-label.sh",
@@ -3894,6 +3963,9 @@
     "scripts/tests/test-issue-1581-close-note-commit.sh",
     "scripts/tests/test-iwe-audit-fpf-copy.sh",
     "scripts/tests/test-next-rc-tag.sh",
+    "scripts/tests/test-peer-adapter-cli-noise.sh",
+    "scripts/tests/test-peer-adapter-codex-hermes-exit-codes.sh",
+    "scripts/tests/test-peer-adapter-lock-and-classification.sh",
     "scripts/tests/test-peer-session-finalize-index-lock.sh",
     "scripts/tests/test-postman-address-book.py",
     "scripts/tests/test-postman.py",
@@ -3936,10 +4008,12 @@
     "scripts/tests/test-update-write-sites.sh",
     "scripts/tests/test-week-review-delivery-postcondition.sh",
     "scripts/tests/test-wp-inbox-decision-ask.sh",
+    "scripts/tests/test-wp-inbox-padded-folder.sh",
     "scripts/tests/test-wp262-setup-mcp-signin.sh",
     "scripts/tests/test-wp529-043-rollback-keeps-codex-settings.sh",
     "scripts/tests/test-wp529-043-rollback-restores-governance-hooks.sh",
     "scripts/tests/test-wp529-043-setup-rerun-keeps-own-files.sh",
+    "scripts/tests/test-wp529-044-rollback-drops-retired-hook-settings.sh",
     "scripts/tests/test-wp529-f261-changelog-append-fields.sh",
     "scripts/tests/test-wp529-f261-release-branch-base.sh",
     "scripts/tests/test-wp529-f261-rollback-by-installed-version.sh",
@@ -3963,6 +4037,8 @@
     "scripts/tests/test_ar293_ai_cli_override.sh",
     "scripts/tests/test_archive_cadence_sweep.py",
     "scripts/tests/test_assemble_distribution.py",
+    "scripts/tests/test_behaviour_report_period.sh",
+    "scripts/tests/test_calendar_setup.py",
     "scripts/tests/test_changelog_append_blank_lines.sh",
     "scripts/tests/test_check_card_terms.py",
     "scripts/tests/test_check_changelog_fields.py",
@@ -3982,6 +4058,7 @@
     "scripts/tests/test_day_open_week_sync_patch.py",
     "scripts/tests/test_delivery_content.py",
     "scripts/tests/test_delivery_formal.py",
+    "scripts/tests/test_diagnose_rubric_check.sh",
     "scripts/tests/test_dispatcher_dsh_executor.py",
     "scripts/tests/test_dry_run_gate.py",
     "scripts/tests/test_dsh_skills_install.sh",
@@ -4093,6 +4170,13 @@
     "scripts/tests/test_issue_1820_week_label.sh",
     "scripts/tests/test_issue_1821_update_check_timeout.sh",
     "scripts/tests/test_issue_1823_week_pool_budget.sh",
+    "scripts/tests/test_issue_1847_budget_patch_multiplier_off.sh",
+    "scripts/tests/test_issue_1855_budget_anchor_row.sh",
+    "scripts/tests/test_issue_1855_routing_map_sample.sh",
+    "scripts/tests/test_issue_1855_wakatime_env_oauth.py",
+    "scripts/tests/test_issue_1855_week_report_date.sh",
+    "scripts/tests/test_issue_1915.py",
+    "scripts/tests/test_issue_1918.py",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
     "scripts/tests/test_issue_530_staged_self_scan.sh",
@@ -4177,6 +4261,7 @@
     "scripts/tests/test_issue_f267_capabilities.sh",
     "scripts/tests/test_issue_f267_capability_guard.sh",
     "scripts/tests/test_issue_f267_stage2.sh",
+    "scripts/tests/test_issue_freshness_self_heal.sh",
     "scripts/tests/test_issue_leftover_scan.sh",
     "scripts/tests/test_issue_python_resolver_contract.sh",
     "scripts/tests/test_issue_rc14_merge.py",
@@ -4186,6 +4271,9 @@
     "scripts/tests/test_issues_919_920_929_day_open.sh",
     "scripts/tests/test_issues_942_944_day_open.sh",
     "scripts/tests/test_iwe_notify_direct.sh",
+    "scripts/tests/test_iwe_secret.sh",
+    "scripts/tests/test_ke_report_reason_block.py",
+    "scripts/tests/test_kimi_lock_prepare.sh",
     "scripts/tests/test_kimi_standalone_preflight.sh",
     "scripts/tests/test_light_onboarding_state.sh",
     "scripts/tests/test_manifest_coverage_local.py",
@@ -4203,6 +4291,7 @@
     "scripts/tests/test_release_receipt.sh",
     "scripts/tests/test_residency_gate_skill_adapter.py",
     "scripts/tests/test_scripts_catalog_check.sh",
+    "scripts/tests/test_secret_report.sh",
     "scripts/tests/test_security_notice_build.py",
     "scripts/tests/test_session_guard_gitbash.sh",
     "scripts/tests/test_session_guard_open_log_path.sh",
@@ -4229,8 +4318,10 @@
     "scripts/tests/test_validate_filters.sh",
     "scripts/tests/test_validate_hypothesis_priority.sh",
     "scripts/tests/test_validate_skill_hook_claims_path.sh",
+    "scripts/tests/test_week_plan_revision_fields.py",
     "scripts/tests/test_week_pool.py",
     "scripts/tests/test_wp529_i40_dayopen_7a3_guard.sh",
+    "scripts/tests/test_wp529_n9_new_install_dayplan.sh",
     "scripts/tests/test_wp568_strategist_auth_and_retry_message.sh",
     "scripts/tests/test_wp592_caller_identity.sh",
     "scripts/tests/test_wp_inbox_bundle_signal.sh",
@@ -4296,7 +4387,6 @@
     "setup/optional/pomodoro-alert.service",
     "setup/optional/pomodoro-alert.timer",
     "setup/optional/setup-agent-workspace.sh",
-    "setup/optional/setup-calendar.sh",
     "setup/promote-fixtures/README.md",
     "setup/promote-fixtures/sample-hook.sh",
     "setup/promote-fixtures/sample-script.sh",
@@ -4506,6 +4596,10 @@
     {
       "path": "aisystant-sync-targets.yaml",
       "reason": "moved to .github/aisystant-sync-targets.yaml (WP-5 F81.6): author-only sync targets, read only by the CI workflow aisystant-sync.yml; not delivered. git-clone installs keep the tracked copy (update.sh skips it)"
+    },
+    {
+      "path": "promotion-status.yaml",
+      "reason": "moved to .github/promotion-status.yaml (WP-5 F81.6): author-only promotion log written by scripts/promote-common.sh; not delivered. git-clone installs keep the tracked copy (update.sh skips it)"
     },
     {
       "path": "translation-manifest.yaml",

@@ -26,6 +26,8 @@ export PYTHONUSERBASE
 fail=0
 ran=0
 ADDITIONAL_ISSUE_TESTS=(
+    "scripts/tests/test_secret_report.sh"
+    "scripts/tests/test_iwe_secret.sh"
     "scripts/tests/test-wp262-setup-mcp-signin.sh"
     "scripts/tests/test_setup_validate_exit_code.sh"
     "scripts/tests/test_check_wp_card_schema.sh"
@@ -46,12 +48,14 @@ ADDITIONAL_ISSUE_TESTS=(
     "scripts/tests/test_1229_sync_bundle.sh"
     "scripts/tests/test_1230_publish.sh"
     "scripts/tests/test_1231_artifactor.sh"
+    "scripts/tests/test-artifactor-registry-status-1855.sh"
     "scripts/tests/test_update_install_path_guard_provenance.sh"
     "scripts/tests/test_changelog_append_blank_lines.sh"
     "scripts/tests/test_update_drop_dead_railway_mcp.sh"
     "scripts/tests/test_update_settings_merge_drift.sh"
     "scripts/tests/test_update_lib_load.sh"
     "scripts/tests/test_codex_report_lib.sh"
+    "scripts/tests/test_diagnose_rubric_check.sh"
     "scripts/tests/test-update-rate-limit-hint.sh"
     ".claude/hooks/tests/test-session-open-gate.sh"
     ".claude/hooks/tests/test-issue-1657-secret-file-read-block-kimi-envelope.sh"

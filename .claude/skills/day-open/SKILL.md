@@ -2,7 +2,7 @@
 name: day-open
 description: "Day Open protocol. Collects yesterday's commits, issues, notes, calendar, bot QA, Scout, world events — builds DayPlan and compact dashboard."
 argument-hint: ""
-version: 1.2.2
+version: 1.2.3
 layer: L1
 status: active
 browser_safe: false
@@ -29,8 +29,7 @@ runs_on: [claude, kimi, codex]
 ## БЛОКИРУЮЩЕЕ: пошаговое исполнение
 
 Day Open = протокол. Блокирующее требование — наблюдаемое свойство: **ни один шаг не пропущен молча**; каждый шаг отмечается ДО перехода к следующему.
-Инструмент по умолчанию — список задач сессии (TodoWrite): каждый шаг → отдельная задача (pending → in_progress → completed).
-**TodoWrite недоступен в сессии** (на моделях новее Sonnet 4.6 клиент по умолчанию не выдаёт этот инструмент — включается переменной `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` в `env` настроек, issue #1216) → НЕ останавливаться и НЕ вести протокол «в уме»: сообщить пилоту одной строкой («пошаговый контроль без TodoWrite — веду явную нумерацию»), вести шаги явной нумерацией в ответах («Шаг X из Y: <название> — выполнен») с отметкой каждого перед переходом к следующему, факт замены зафиксировать в отчёте открытия дня.
+Каждый шаг → отдельная задача (pending → in_progress → completed). Список задач — инструмент, который выдан в этой сессии: TodoWrite или TaskCreate/TaskUpdate (в части сборок Claude Code при `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` выдаётся только второй; отложенный инструмент сначала загрузить поиском инструментов). Ручная нумерация («Шаг X из Y: <название> — выполнен») — только если нет ни того, ни другого: сообщить пилоту одной строкой и записать факт замены в отчёт (issues #561, #563, #1743). Протокол «в уме» не вести: при ручной нумерации каждый шаг отмечать перед переходом к следующему.
 Шаг невозможен → blocked (не пропускать молча).
 **Почему:** без явного трекинга агент пропускает шаги из-за загрязнения контекста (SOTA.002). Правило сформулировано через свойство, а не через конкретный инструмент: доступность инструментов контролирует клиент, не шаблон (issues #561, #563).
 
@@ -119,7 +118,9 @@ fi
 > ⚠️ **Перед шагами 7a и 7d:** `Read .claude/skills/day-open/templates.md`. Файл не найден → сообщить пилоту, не продолжать.
 > Прочитать `params.yaml → multiplier_enabled` (нет ключа = `true`). При
 > `false` выбрать только ветки `multiplier:off`: не выводить физическое время,
-> WakaTime, плановый/фактический мультипликатор и соответствующую подсекцию Week Close.
+> WakaTime, плановый/фактический мультипликатор и соответствующую подсекцию Week Close;
+> строку бюджета закончить словами «мультипликатор не считаю» — без них проверка коммита
+> план дня не пропустит.
 
 **7a.** DayPlan: `<governance-repo>/current/DayPlan YYYY-MM-DD.md`. Основа файла — скелет генератора (issue #1488). Скрипт только печатает скелет в stdout и сам файл не создаёт, сохраняет вызывающий. Уже существующий план дня (повторное открытие) не перезаписывается — дописывать в него; сбой генератора или пустой вывод останавливают шаг:
 ```bash
@@ -144,19 +145,24 @@ fi
 ```bash
 GOV="<governance-repo>"
 DAYPLAN="$GOV/current/DayPlan YYYY-MM-DD.md"
-WEEKPLAN=$(ls -t "$GOV"/current/WeekPlan\ *.md 2>/dev/null | grep -v '(probe)' | head -1)
+WEEKPLAN=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/lib/week-label.sh" plan-file YYYY-MM-DD "$GOV") || WEEKPLAN=""
+[ -n "$WEEKPLAN" ] || echo "Сверка с планом недели пропущена: плана недели, в которую входит YYYY-MM-DD, нет" >&2
 if PY=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/lib/find-python3.sh"); then
-  SCOPE=$("$PY" "${IWE_SCRIPTS:-$HOME/IWE/scripts}/day-open-week-sync-patch.py" \
-    --dayplan "$DAYPLAN" --priorities "$GOV/current/priorities.yaml" --weekplan "$WEEKPLAN" \
-    --inbox "$GOV/inbox" --day-rhythm-config "${IWE_ROOT:-$HOME/IWE}/memory/day-rhythm-config.yaml") || true
+  SCOPE=""
+  if [ -n "$WEEKPLAN" ]; then
+    SCOPE=$("$PY" "${IWE_SCRIPTS:-$HOME/IWE/scripts}/day-open-week-sync-patch.py" \
+      --dayplan "$DAYPLAN" --priorities "$GOV/current/priorities.yaml" --weekplan "$WEEKPLAN" \
+      --inbox "$GOV/inbox" --day-rhythm-config "${IWE_ROOT:-$HOME/IWE}/memory/day-rhythm-config.yaml") || true
+  fi
   case "$SCOPE" in *hours-scope=week*) HOURS_SCOPE=week ;; *) HOURS_SCOPE=day ;; esac
   "$PY" "${IWE_SCRIPTS:-$HOME/IWE/scripts}/day-open-budget-patch.py" --dayplan "$DAYPLAN" \
-    --priorities "$GOV/current/priorities.yaml" --hours-scope "$HOURS_SCOPE" || true
+    --priorities "$GOV/current/priorities.yaml" --hours-scope "$HOURS_SCOPE" \
+    --params "${IWE_ROOT:-$HOME/IWE}/params.yaml" || true
 else
   echo "Шаг 7a3 не выполнен: не найден python3 с PyYAML (причина выше)" >&2
 fi
 ```
-Если блок напечатал «Шаг 7a3 не выполнен», план дня не сверен с планом недели: записать это красной строкой в «🚨 Срочное» вместе с причиной, которую напечатал поиск python3. Путь плана дня задаётся в самом блоке: переменные шага 7a в отдельный запуск команды не переходят. Переменную с запасным `python3` здесь не заводить: сверке нужен PyYAML, а защитная проверка шаблона отказывает команде, чья программа задана переменной с двумя возможными значениями (И-40, 0.43).
+План недели выбирается по неделе, в которую входит день (то же определение недели, что у черновика плана дня; правило — `resolve_week_plan_file` в `scripts/lib/week-label.sh`, его же берёт утренняя программа), а не самый свежий файл; библиотека запускается отдельной программой bash, потому что оболочка агента может быть zsh. Если блок напечатал «Сверка с планом недели пропущена», записать это строкой в «Требует внимания»: часы остаются дневными. Если блок напечатал «Шаг 7a3 не выполнен», план дня не сверен с планом недели: записать это красной строкой в «🚨 Срочное» вместе с причиной, которую напечатал поиск python3. Путь плана дня задаётся в самом блоке: переменные шага 7a в отдельный запуск команды не переходят. Переменную с запасным `python3` здесь не заводить: сверке нужен PyYAML, а защитная проверка шаблона отказывает команде, чья программа задана переменной с двумя возможными значениями (И-40, 0.43).
 **7b.** `bash .claude/scripts/load-extensions.sh day-open checks` → Exit 0: выполнить верификацию. БЛОКИРУЮЩЕЕ: commit запрещён до прохождения всех checks.
 **7c.** `git commit` + `git push`. Журнал дня из шага 7a2 сохраняется в том хранилище, где он лежит: при `MC-sessions` — отдельным коммитом в `MC-sessions`, в хранилище стратегии его не добавлять (проверка `pre-commit-deny-legacy-sessions.sh` отклонит новый файл в `sessions/`).
 **7d.** Compact dashboard → вывести в VS Code по шаблону «Шаблон compact dashboard» из `templates.md`.
@@ -166,6 +172,8 @@ AGENT=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh" whoami --field
 HK_SEM="${IWE_ROOT:-$HOME/IWE}/.iwe-runtime/sessions/${AGENT}-housekeeping-day-open.open"
 [ ! -f "$HK_SEM" ] || bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh" close --housekeeping day-open --agent "$AGENT" --only-own-harness
 ```
+
+**7f.** Отметка открытия дня от шлюза (РП-427 Ф10.12, РП-529). Если в сессии есть инструмент `mark_iwe_day` (сервер Aisystant подключён), вызвать его один раз, последним действием открытия дня: `mark_iwe_day(kind="open", date=<сегодня, YYYY-MM-DD>)`. Аккаунт шлюз берёт из токена вызова, во входе его нет. Так отметка открытия дня появляется в учёте и у тех, кто не подключал GitHub. Повторный вызов за тот же день безопасен: шлюз держит одну отметку на день. Инструмента нет или вызов упал: одной строкой предупредить пилота («отметка дня не записана: <причина>») и идти дальше, протокол дня из-за этого не останавливается. Вызывать только из этого шага: автономный утренний план по расписанию инструмент не вызывает (у него нет токена сервера).
 
 <!-- USER-SPACE -->
 <!-- /USER-SPACE -->

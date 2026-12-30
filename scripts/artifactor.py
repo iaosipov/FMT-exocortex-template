@@ -173,6 +173,11 @@ KEYWORD_MAP = {
 }
 
 VALID_RESULT_TYPES = ("system", "episteme", "unresolved")
+
+# Protocol runs are recognised only as a command at the start of the request (issue #1751);
+# every other keyword still matches anywhere in the text.
+PROTOCOL_TASK_TYPES = frozenset({"day_open", "week_close", "month_close"})
+LAUNCH_PREFIXES = frozenset({"запусти", "запускай", "давай", "пожалуйста", "please", "run", "start"})
 for _kw, _entry in KEYWORD_MAP.items():
     if _entry[4] not in VALID_RESULT_TYPES:
         raise AssertionError(f"KEYWORD_MAP[{_kw!r}]: invalid result_type {_entry[4]!r}")
@@ -414,10 +419,37 @@ def classify(
     kind_id may be None (see SPECIAL_RESOLUTION) even when task_type matched.
     """
     lower = text.lower()
+    command = _normalize_command(text)
     for kw, (task_type, cls, kind_id, artifact, result_type) in KEYWORD_MAP.items():
-        if kw in lower:
+        if task_type in PROTOCOL_TASK_TYPES:
+            matched = _starts_with_command(command, kw)
+        else:
+            matched = kw in lower
+        if matched:
             return task_type, cls, kind_id, artifact, result_type
     return None, None, None, None, None
+
+
+def _normalize_command(text: str) -> str:
+    """Lower-case words of TEXT joined by single spaces; punctuation (except an in-word hyphen) dropped."""
+    return " ".join(re.findall(r"[\w]+(?:-[\w]+)*", text.lower()))
+
+
+def _starts_with_command(command: str, keyword: str) -> bool:
+    """True when the request IS the protocol command (issue #1751).
+
+    A protocol keyword matched anywhere in the text classified descriptions of other
+    work ("audit ... protocols Day Open / Day Close") as a protocol run. Now the
+    normalized request must begin with the command, optionally after one launch word
+    from LAUNCH_PREFIXES ("запусти day open", "day open, пожалуйста",
+    "открывай день и собери план"). A negation or a topic before it ("не запускай
+    day open", "расскажи про day open") leaves the request to the LLM path.
+    """
+    words = command.split(" ")
+    if words and words[0] in LAUNCH_PREFIXES:
+        words = words[1:]
+    keyword_words = keyword.split(" ")
+    return words[: len(keyword_words)] == keyword_words
 
 
 def resolve_result_kind(task_type: str, kind_id: str | None) -> tuple[str | None, str]:
@@ -487,13 +519,38 @@ def run_advice(args: list[str]) -> None:
     sys.exit(0)
 
 
+def registry_status() -> tuple[int, str]:
+    """Status of the name check without a result to check (issue #1855):
+    0 "no-pack" -- the Pack is absent, create-wp.sh skips the check;
+    0 "ready" -- the registry loads, the check will run;
+    4 -- the Pack is present but the registry does not load (same fail-closed as the check)."""
+    if not os.environ.get("CONCEPT_KINDS_REGISTRY") and not os.path.isdir(
+        os.path.join(resolve_iwe_root(), PACK_ROOT_REL)
+    ):
+        return 0, f"no-pack {PACK_ROOT_REL} не установлен — сверка названия с реестром понятий будет пропущена"
+    try:
+        ck = load_concept_kinds()
+        data, _ = ck.load()
+    except Exception as exc:  # noqa: BLE001 -- any load failure is a refusal, as in check_registry
+        return 4, f"реестр понятий не читается или повреждён ({type(exc).__name__}: {exc})"
+    if not isinstance(data, dict) or not all(isinstance(data.get(k), list) for k in ("kinds", "terms")):
+        return 4, "реестр понятий имеет неожиданную структуру (нужны списки kinds и terms)"
+    return 0, f"ready {os.environ['CONCEPT_KINDS_REGISTRY']} — сверка названия с реестром понятий включена"
+
+
 def run_registry_check(args: list[str]) -> None:
-    """artifactor.py --check-registry <result.json> [--title Т] [--ai-kind К --ai-answer О
+    """artifactor.py --check-registry without <result.json> -- registry status (registry_status).
+    artifactor.py --check-registry <result.json> [--title Т] [--ai-kind К --ai-answer О
     [--ai-unsure] [--pilot-decision Р]]: 0 — REGISTRY_OK <источник> <запись>,
     4 — REGISTRY_BLOCK <причина>, 5 — REGISTRY_ASK <вопрос к пилоту>."""
     def option(flag):
         return args[args.index(flag) + 1] if flag in args and args.index(flag) + 1 < len(args) else None
 
+    if not args or args[0].startswith("--"):
+        # Issue #1855: no result JSON is a status query, not a classifier input.
+        code, detail = registry_status()
+        print(f"REGISTRY_{'OK' if code == 0 else 'BLOCK'} {detail}")
+        sys.exit(code)
     ai = {
         "kind": option("--ai-kind"),
         "answer": option("--ai-answer"),
@@ -513,7 +570,7 @@ def run_registry_check(args: list[str]) -> None:
 
 
 def main() -> None:
-    if len(sys.argv) > 2 and sys.argv[1] == "--check-registry":
+    if len(sys.argv) > 1 and sys.argv[1] == "--check-registry":
         run_registry_check(sys.argv[2:])
     if len(sys.argv) > 2 and sys.argv[1] == "--advice":
         run_advice(sys.argv[2:])

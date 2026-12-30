@@ -1,6 +1,6 @@
 # Каталог скриптов IWE
 
-> Автогенерировано `scripts/generate-catalogs.py` · 2026-12-08 · НЕ редактировать вручную.
+> Автогенерировано `scripts/generate-catalogs.py` · 2026-12-12 · НЕ редактировать вручную.
 > Источник: `scripts/*.{sh,py}`, `.claude/scripts/*.{sh,py}` — те, что доставляются в установки. Это вспомогательные скрипты (хелперы, утилиты, серверы), не скиллы. Полноту каталога проверяет `python3 scripts/generate-catalogs.py --check`.
 
 ## Выпуск версий и журнал изменений
@@ -70,7 +70,7 @@
 | `day-open-smoke-extended.sh` | `scripts/day-open-smoke-extended.sh` | extended smoke for Day Open (runs on hourly cron, cached) |
 | `day-open-smoke.sh` | `scripts/day-open-smoke.sh` | core smoke for Day Open (≤10s) |
 | `day-open-sync-banner-patch.py` | `scripts/day-open-sync-banner-patch.py` | Show «Day Open input may be stale» in the DayPlan and in the digest (Refs #1245). |
-| `day-open-version-check-patch.py` | `scripts/day-open-version-check-patch.py` | Patch DayPlan «Требует внимания» when this host's code is stale vs origin/main. |
+| `day-open-version-check-patch.py` | `scripts/day-open-version-check-patch.py` | Patch DayPlan «Требует внимания» when this host's code is stale vs its upstream. |
 | `day-open-week-sync-patch.py` | `scripts/day-open-week-sync-patch.py` | Rebuild the DayPlan task table from the week plan (template release 0.43). |
 | `iwe-w-reflection.sh` | `scripts/iwe-w-reflection.sh` | iwe-w-reflection.sh |
 | `ledger-append.sh` | `scripts/ledger-append.sh` | ledger-append.sh <scale> <period> <kind> <json-data> [<source>] [--dedup-by-kind|--dedup-by-kind-and-date] |
@@ -80,6 +80,7 @@
 | `wakatime-day-total.py` | `scripts/wakatime-day-total.py` | Print WakaTime coding time for one calendar day, in seconds. |
 | `week-draft-append.sh` | `scripts/week-draft-append.sh` | update the current day's metrics in the weekly post draft. |
 | `week-draft-init.sh` | `scripts/week-draft-init.sh` | - create an empty weekly post draft for a new week. |
+| `week-plan-revision-fields.py` | `scripts/week-plan-revision-fields.py` | Fields for the gateway tool mark_week_plan_revised (WP-602 F18, week-close step 11a). |
 | `week-report-ensure.sh` | `scripts/week-report-ensure.sh` | create the paired skeleton of `WeekReport W{N} YYYY-MM-DD.md` |
 
 ## Агенты и совместные сессии
@@ -99,6 +100,7 @@
 | `iwe-agent-dispatcher.py` | `scripts/iwe-agent-dispatcher.py` | iwe-agent-dispatcher.py — диспетчер Agent Inbox IWE (WP-324 Ф8). |
 | `kimi-auto-heartbeat.sh` | `scripts/kimi-auto-heartbeat.sh` | kimi-auto-heartbeat.sh |
 | `kimi-compaction-watchdog.sh` | `scripts/kimi-compaction-watchdog.sh` | Kimi Compaction Watchdog |
+| `kimi-lock-prepare.sh` | `scripts/kimi-lock-prepare.sh` | one-time preparation of the Kimi peer OAuth lock, only on the human's explicit confirmation (called by setup.sh) |
 | `kimi-peer-adapter.sh` | `scripts/kimi-peer-adapter.sh` | kimi-peer-adapter.sh v4 — Kimi adapter for peer-conversation.sh with PII filtering |
 | `kimi-session-watchdog.sh` | `scripts/kimi-session-watchdog.sh` | kimi-session-watchdog.sh |
 | `kimi-standalone-preflight.sh` | `scripts/kimi-standalone-preflight.sh` | kimi-standalone-preflight.sh |
@@ -217,8 +219,8 @@
 | `check-platform-systems-map.sh` | `scripts/check-platform-systems-map.sh` | Resolve the user-owned input required by /platform-bottleneck. Never create |
 | `check-python-encoding.py` | `scripts/check-python-encoding.py` | AST gate against open()/Path.open() calls without |
 | `check-python-resolver-contract.sh` | `scripts/check-python-resolver-contract.sh` | WP-529 Phase 9 (Evgenii 20.08): anti- |
-| `check-release-branch-base.sh` | `scripts/check-release-branch-base.sh` | WP-529 Ф261 (finding 2 of the 10.11 pipeline review): the identity "candidate = release" |
-| `check-release-merge-back.py` | `scripts/check-release-merge-back.py` | WP-529 Ф268: after a release from the release branch, checks that merging it back into main keeps the released CHANGELOG entries out of `[Unreleased]` and loses no fixes |
+| `check-release-branch-base.sh` | `scripts/check-release-branch-base.sh` | Base check of a release branch before a release candidate is tagged. |
+| `check-release-merge-back.py` | `scripts/check-release-merge-back.py` | Check the CHANGELOG of a release back-merge PR (WP-529 Phase 268). |
 | `check-repo-residue.sh` | `scripts/check-repo-residue.sh` | find forgotten work in local working copies that no other check sees. |
 | `check-script-collisions.sh` | `scripts/check-script-collisions.sh` | check script collisions between the author zone and the FMT template. |
 | `check-seed-drift.sh` | `scripts/check-seed-drift.sh` | seed/strategy/scripts/ snapshots have not diverged from scripts/ |
@@ -257,5 +259,12 @@
 | `server-calendar.sh` | `scripts/server-calendar.sh` | cross-platform replacement for mcp__ext-google-calendar in server-mode |
 | `server-news.sh` | `scripts/server-news.sh` | cross-platform replacement of WebSearch for server-mode |
 
-_Всего скриптов: 197_
+## Прочее
+
+| Скрипт | Путь | Что делает |
+|--------|------|------------|
+| `iwe-secret-report.sh` | `scripts/iwe-secret-report.sh` | read-only report of secrets lying in open files (stage 1 of agent access to secrets) |
+| `iwe-secret.sh` | `scripts/iwe-secret.sh` | encrypted storage and issuing of secrets by the inventory (stage 2 of agent access to secrets, level A) |
+
+_Всего скриптов: 200_
 

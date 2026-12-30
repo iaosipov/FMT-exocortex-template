@@ -1299,10 +1299,10 @@ fi
 # === 4g. Skills for DeepSeek Harness (DSH) ===
 # Skills live in <workspace>/.claude/skills. Claude Code reads that directory by
 # itself; DSH discovers skills only in .dsh/skills and .agents/skills, so without
-# this step a DSH agent sees none of the template's skills and every protocol that
-# starts with a skill (day-open, wp-new, artifactor) degrades to reading files.
+# this step a DSH agent sees at most the Codex links of step 4h, and only while
+# they are there (#1742).
 # Source-of-truth: setup/install-dsh-skills.sh. Idempotent, and a no-op when DSH
-# is not installed — an installation without DSH must not grow a ~/.dsh.
+# is not installed — an installation without DSH gets no .dsh folder.
 if $DRY_RUN; then
     bash "$TEMPLATE_DIR/setup/install-dsh-skills.sh" \
         --workspace "$WORKSPACE_DIR" --dry-run 2>&1 | sed 's/^/  /'
@@ -1322,21 +1322,27 @@ fi
 # skill whose header lists codex in runs_on; no copies, so the skill is edited in
 # one place. Foreign files there are left untouched and reported. Never blocks install.
 if [ -z "$YAML_PYTHON3" ]; then
-    echo "  ⚠ навыки для Codex не подключены: нет python3 с PyYAML (см. предупреждение выше)."
+    echo "  ⚠ навыки для Codex и Kimi не подключены: нет python3 с PyYAML (см. предупреждение выше)."
 elif $DRY_RUN; then
     # In a dry run step 4b copied nothing, so a fresh workspace has no skills yet.
     if [ -d "$WORKSPACE_DIR/.claude/skills" ]; then
-        "$YAML_PYTHON3" "$TEMPLATE_DIR/scripts/skill_links.py" --workspace "$WORKSPACE_DIR" --dry-run 2>&1 | tail -1 | sed 's/^/  /'
+        for SKILL_LINKS_AGENT in codex kimi; do
+            "$YAML_PYTHON3" "$TEMPLATE_DIR/scripts/skill_links.py" --workspace "$WORKSPACE_DIR" --agent "$SKILL_LINKS_AGENT" --dry-run 2>&1 | tail -1 | sed "s/^/  ${SKILL_LINKS_AGENT}: /"
+        done
     else
-        echo "  [DRY RUN] Would link template skills for Codex in $WORKSPACE_DIR/.agents/skills"
+        echo "  [DRY RUN] Would link template skills for Codex in $WORKSPACE_DIR/.agents/skills and for Kimi in $WORKSPACE_DIR/.kimi-code/skills"
     fi
 else
-    echo "[4h] Connecting template skills to Codex..."
-    if ! SKILL_LINKS_OUTPUT=$("$YAML_PYTHON3" "$TEMPLATE_DIR/scripts/skill_links.py" --workspace "$WORKSPACE_DIR" 2>&1); then
-        echo "  ⚠ навыки для Codex не подключены — запусти вручную:"
-        echo "    $YAML_PYTHON3 $TEMPLATE_DIR/scripts/skill_links.py --workspace $WORKSPACE_DIR"
-    fi
-    printf '%s\n' "$SKILL_LINKS_OUTPUT" | grep -E '^(unlink|CONFLICT|REFUSED|skill links|ERROR)' | sed 's/^/  /'
+    # Kimi Code (WP-592 F16) reads its own .kimi-code/skills, not .claude/skills: same links,
+    # the skills that list kimi in runs_on.
+    echo "[4h] Connecting template skills to Codex and Kimi..."
+    for SKILL_LINKS_AGENT in codex kimi; do
+        if ! SKILL_LINKS_OUTPUT=$("$YAML_PYTHON3" "$TEMPLATE_DIR/scripts/skill_links.py" --workspace "$WORKSPACE_DIR" --agent "$SKILL_LINKS_AGENT" 2>&1); then
+            echo "  ⚠ навыки для ${SKILL_LINKS_AGENT} не подключены — запусти вручную:"
+            echo "    $YAML_PYTHON3 $TEMPLATE_DIR/scripts/skill_links.py --workspace $WORKSPACE_DIR --agent ${SKILL_LINKS_AGENT}"
+        fi
+        printf '%s\n' "$SKILL_LINKS_OUTPUT" | grep -E '^(unlink|CONFLICT|REFUSED|HINT|skill links|ERROR)' | sed "s/^/  ${SKILL_LINKS_AGENT}: /"
+    done
 fi
 
 # === 5. Install roles (autodiscovery via role.yaml) ===
@@ -1630,7 +1636,7 @@ else
         echo "  ERROR: seed/strategy/ not found. $GOVERNANCE_REPO will be incomplete."
         echo "  Fix: re-clone the template and run setup.sh again."
         echo "  Creating minimal structure as fallback..."
-        mkdir -p "$MY_STRATEGY_DIR"/{current,inbox,archive/wp-contexts,docs,exocortex}
+        mkdir -p "$MY_STRATEGY_DIR"/{current,inbox,inbox/extraction-reports,archive/wp-contexts,docs,exocortex}
         generate_executor_catalog_for_governance
         cd "$MY_STRATEGY_DIR"
         git_init_main  # issue #807 — see rationale above
@@ -1786,6 +1792,12 @@ else
     echo "Личные (PD-*) и служебные (MC-*) репозитории (WP-526/WP-527):"
     echo "  создаются по запросу, не при установке — см. README.md § «5 семей репозиториев»"
     echo ""
+
+    # === Kimi peer lock: one-time preparation, only on the human's explicit "y" (WP-529) ===
+    if ! $CORE_ONLY; then
+        bash "$TEMPLATE_DIR/scripts/kimi-lock-prepare.sh" || true
+        echo ""
+    fi
 
     # === Post-install validation (WP-265 Phase 8) ===
     # Do not run automatically — this is an interactive prompt. Skip in --core (no gh/claude).
